@@ -35,7 +35,7 @@ function ContactPage() {
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.currentTarget));
-    const parsed = contactSchema.safeParse({ ...data, consent: data.consent === "on" });
+    const parsed = contactSchema.safeParse({ ...data, consent: data["consent"] === "on" });
     // Sending is not connected yet: never show a fake success message.
     setStatus(parsed.success ? "pending" : "invalid");
   }

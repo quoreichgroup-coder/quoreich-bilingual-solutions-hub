@@ -20,6 +20,7 @@ export const eamStatus: ProductStatus = "underDevelopment";
 export const nav = [
   { to: "/", label: { fr: "Accueil", en: "Home" } },
   { to: "/solutions", label: { fr: "Solutions", en: "Solutions" } },
+  { to: "/needs-analysis", label: { fr: "Analyse des besoins", en: "Needs analysis" } },
   { to: "/services", label: { fr: "Services", en: "Services" } },
   { to: "/industries", label: { fr: "Secteurs", en: "Industries" } },
   { to: "/about", label: { fr: "À propos", en: "About us" } },

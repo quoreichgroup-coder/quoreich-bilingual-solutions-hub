@@ -7,7 +7,7 @@ const needsInputSchema = z.object({
 });
 
 export const analyzeMaintenanceNeeds = createServerFn({ method: "POST" })
-  .inputValidator((input: z.infer<typeof needsInputSchema>) => needsInputSchema.parse(input))
+  .validator((input: z.infer<typeof needsInputSchema>) => needsInputSchema.parse(input))
   .handler(async ({ data }) => {
     const apiKey = process.env["LOVABLE_API_KEY"];
     if (!apiKey) return { ok: false as const, error: "config" as const };

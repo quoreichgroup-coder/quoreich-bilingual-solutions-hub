@@ -15,7 +15,7 @@ const recommendationSchema = z.object({
       kind: z.enum(["solution", "service"]),
       title: z.string(),
       reason: z.string(),
-      link: z.string(),
+      link: z.enum(["/solutions", "/solutions/quoreich-eam", "/services", "/contact"]),
     }),
   ),
 });

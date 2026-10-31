@@ -159,7 +159,7 @@ function NeedsAnalysisPage() {
                         <h3 className="mt-1 font-semibold">{rec.title}</h3>
                         <p className="mt-1 text-sm text-muted-foreground">{rec.reason}</p>
                         <Button asChild variant="link" className="mt-2 h-auto p-0">
-                          <Link to={rec.link}>{t({ fr: "En savoir plus", en: "Learn more" })}</Link>
+                          <a href={rec.link}>{t({ fr: "En savoir plus", en: "Learn more" })}</a>
                         </Button>
                       </div>
                     </div>

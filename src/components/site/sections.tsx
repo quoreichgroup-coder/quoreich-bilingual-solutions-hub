@@ -5,7 +5,15 @@ import { ui } from "@/content/site";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-export function Section({ children, className, id }: { children: ReactNode; className?: string; id?: string }) {
+export function Section({
+  children,
+  className,
+  id,
+}: {
+  children: ReactNode;
+  className?: string;
+  id?: string;
+}) {
   return (
     <section id={id} className={cn("py-20 md:py-28", className)}>
       <div className="container-page">{children}</div>
@@ -29,11 +37,21 @@ export function SectionHeading({
   return (
     <div className={cn("max-w-2xl", align === "center" && "mx-auto text-center")}>
       {eyebrow && <p className={cn("eyebrow", inverse && "text-brand-orange")}>{eyebrow}</p>}
-      <h2 className={cn("mt-3 text-3xl font-bold tracking-tight md:text-4xl", inverse && "text-ink-foreground")}>
+      <h2
+        className={cn(
+          "mt-3 text-3xl font-bold tracking-tight md:text-4xl",
+          inverse && "text-ink-foreground",
+        )}
+      >
         {title}
       </h2>
       {text && (
-        <p className={cn("mt-4 text-base leading-relaxed md:text-lg", inverse ? "text-ink-muted" : "text-muted-foreground")}>
+        <p
+          className={cn(
+            "mt-4 text-base leading-relaxed md:text-lg",
+            inverse ? "text-ink-muted" : "text-muted-foreground",
+          )}
+        >
           {text}
         </p>
       )}
@@ -41,10 +59,21 @@ export function SectionHeading({
   );
 }
 
-export function PageHero({ eyebrow, title, text }: { eyebrow: string; title: string; text: string }) {
+export function PageHero({
+  eyebrow,
+  title,
+  text,
+}: {
+  eyebrow: string;
+  title: string;
+  text: string;
+}) {
   return (
     <section className="relative overflow-hidden border-b bg-card">
-      <div className="bg-grid absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent)]" aria-hidden />
+      <div
+        className="bg-grid absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent)]"
+        aria-hidden
+      />
       <div className="container-page relative py-20 md:py-28">
         <p className="eyebrow">{eyebrow}</p>
         <h1 className="mt-4 max-w-3xl font-display text-4xl font-semibold leading-tight tracking-tight md:text-6xl">

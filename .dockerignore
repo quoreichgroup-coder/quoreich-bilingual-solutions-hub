@@ -1,0 +1,14 @@
+.git
+.github
+.output
+.wrangler
+.nitro
+node_modules
+backend
+frontend
+coverage
+dist
+*.log
+.env
+.env.*
+!.env.example

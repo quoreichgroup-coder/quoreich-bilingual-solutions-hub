@@ -1,0 +1,168 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  role      Role     @default(CLIENT)
+  active    Boolean  @default(true)
+  orders    Order[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Product {
+  id          Int         @id @default(autoincrement())
+  name        String
+  category    String?
+  description String?
+  price       Decimal     @db.Decimal(10, 2)
+  stock       Int         @default(0)
+  images      Image[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  orderItems  OrderItem[]
+}
+
+model Image {
+  id        Int     @id @default(autoincrement())
+  url       String
+  alt       String?
+  product   Product @relation(fields: [productId], references: [id])
+  productId Int
+}
+
+model Order {
+  id            Int           @id @default(autoincrement())
+  user          User          @relation(fields: [userId], references: [id])
+  userId        Int
+  total         Decimal       @db.Decimal(10, 2)
+  paymentMethod PaymentMethod @default(COD)
+  shippingName  String?
+  phone         String?
+  address       String?
+  city          String?
+  postalCode    String?
+  status        OrderStatus   @default(PENDING)
+  items         OrderItem[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model OrderItem {
+  id        Int     @id @default(autoincrement())
+  order     Order   @relation(fields: [orderId], references: [id])
+  orderId   Int
+  product   Product @relation(fields: [productId], references: [id])
+  productId Int
+  quantity  Int     @default(1)
+  price     Decimal @db.Decimal(10, 2)
+}
+
+model Solution {
+  id               Int            @id @default(autoincrement())
+  slug             String         @unique
+  nameFr           String
+  nameEn           String
+  summaryFr        String         @db.VarChar(500)
+  summaryEn        String         @db.VarChar(500)
+  audienceFr       String         @db.VarChar(500)
+  audienceEn       String         @db.VarChar(500)
+  problemFr        String         @db.VarChar(2000)
+  problemEn        String         @db.VarChar(2000)
+  valuePropFr      String         @db.VarChar(2000)
+  valuePropEn      String         @db.VarChar(2000)
+  featuresFr       String[]
+  featuresEn       String[]
+  benefitsFr       String[]
+  benefitsEn       String[]
+  status           SolutionStatus @default(IN_DEVELOPMENT)
+  ctaType          SolutionCta    @default(DEMO)
+  imageUrl         String?
+  seoTitleFr       String?
+  seoTitleEn       String?
+  seoDescriptionFr String?        @db.VarChar(300)
+  seoDescriptionEn String?        @db.VarChar(300)
+  featured         Boolean        @default(false)
+  published        Boolean        @default(false)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([published, featured, updatedAt])
+}
+
+model ContactInquiry {
+  id                 Int                       @id @default(autoincrement())
+  fullName           String                    @db.VarChar(100)
+  company            String                    @db.VarChar(120)
+  email              String                    @db.VarChar(255)
+  phone              String?                   @db.VarChar(30)
+  country            String                    @db.VarChar(80)
+  inquiryType        ContactInquiryType
+  topic              String?                   @db.VarChar(120)
+  message            String                    @db.VarChar(2000)
+  consentAt          DateTime                  @default(now())
+  status             ContactInquiryStatus      @default(NEW)
+  notificationStatus ContactNotificationStatus @default(PENDING)
+  createdAt          DateTime                  @default(now())
+  updatedAt          DateTime                  @updatedAt
+
+  @@index([status, createdAt])
+  @@index([notificationStatus])
+  @@map("contact_requests")
+}
+
+enum Role {
+  ADMIN
+  CLIENT
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  CANCELLED
+  SHIPPED
+}
+
+enum PaymentMethod {
+  COD
+}
+
+enum SolutionStatus {
+  IDEA
+  IN_DEVELOPMENT
+  PILOT
+  AVAILABLE
+}
+
+enum SolutionCta {
+  DEMO
+  CONTACT
+}
+
+enum ContactInquiryType {
+  GENERAL
+  DEMO
+  QUOTE
+  PARTNERSHIP
+}
+
+enum ContactInquiryStatus {
+  NEW
+  IN_PROGRESS
+  RESOLVED
+  SPAM
+}
+
+enum ContactNotificationStatus {
+  PENDING
+  SENT
+  FAILED
+}

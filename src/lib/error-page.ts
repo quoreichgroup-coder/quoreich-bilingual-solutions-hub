@@ -1,9 +1,9 @@
 export function renderErrorPage(): string {
   return `<!doctype html>
-<html lang="en">
+<html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <title>This page didn't load</title>
+    <title data-fr="Cette page ne s'est pas chargée" data-en="This page didn't load">Cette page ne s'est pas chargée</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <style>
       body { font: 15px/1.5 system-ui, -apple-system, sans-serif; background: #fafafa; color: #111; display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 1.5rem; }
@@ -18,13 +18,25 @@ export function renderErrorPage(): string {
   </head>
   <body>
     <div class="card">
-      <h1>This page didn't load</h1>
-      <p>Something went wrong on our end. You can try refreshing or head back home.</p>
+      <h1 data-fr="Cette page ne s'est pas chargée" data-en="This page didn't load">Cette page ne s'est pas chargée</h1>
+      <p data-fr="Une erreur est survenue. Vous pouvez réessayer ou revenir à l'accueil." data-en="Something went wrong on our end. You can try refreshing or head back home.">Une erreur est survenue. Vous pouvez réessayer ou revenir à l'accueil.</p>
       <div class="actions">
-        <button class="primary" onclick="location.reload()">Try again</button>
-        <a class="secondary" href="/">Go home</a>
+        <button class="primary" data-fr="Réessayer" data-en="Try again" onclick="location.reload()">Réessayer</button>
+        <a class="secondary" data-fr="Retour à l'accueil" data-en="Go home" href="/">Retour à l'accueil</a>
       </div>
     </div>
+    <script>
+      try {
+        const saved = JSON.parse(localStorage.getItem("quoreich-lang") || "{}");
+        const lang = saved.state?.lang === "en" ? "en" : "fr";
+        document.documentElement.lang = lang;
+        document.querySelectorAll("[data-" + lang + "]").forEach((element) => {
+          element.textContent = element.getAttribute("data-" + lang);
+        });
+      } catch {
+        // The French fallback is already rendered.
+      }
+    </script>
   </body>
 </html>`;
 }

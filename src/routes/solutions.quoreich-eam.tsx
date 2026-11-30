@@ -5,14 +5,16 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { eamChallenges, eamModules, eamStatus, productStatusLabel, ui } from "@/content/site";
 import { useT } from "@/lib/i18n";
-import { pageMeta } from "@/lib/seo";
+import { pageLinks, pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/solutions/quoreich-eam")({
   head: () => ({
     meta: pageMeta(
       "QUOREICH EAM — gestion des actifs et de la maintenance",
       "QUOREICH EAM is an enterprise asset and maintenance management solution to structure maintenance, manage assets and improve visibility.",
+      "/solutions/quoreich-eam",
     ),
+    links: pageLinks("/solutions/quoreich-eam"),
   }),
   component: EamPage,
 });
@@ -37,7 +39,9 @@ function EamPage() {
               {t(ui.status)} : {t(productStatusLabel[eamStatus])}
             </Badge>
           </div>
-          <h1 className="mt-5 font-display text-5xl font-semibold text-ink-foreground md:text-7xl">QUOREICH EAM</h1>
+          <h1 className="mt-5 font-display text-5xl font-semibold text-ink-foreground md:text-7xl">
+            QUOREICH EAM
+          </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-muted">
             {t({
               fr: "Une solution de gestion des actifs et de la maintenance pour structurer vos opérations, gérer vos équipements et améliorer la visibilité opérationnelle.",
@@ -46,10 +50,14 @@ function EamPage() {
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Button asChild variant="accent" size="lg">
-              <Link to="/contact" search={{ type: "demo" }}>{t(ui.requestDemo)}</Link>
+              <Link to="/contact" search={{ type: "demo" }}>
+                {t(ui.requestDemo)}
+              </Link>
             </Button>
             <Button asChild variant="inverse" size="lg">
-              <Link to="/contact" search={{ type: "quote" }}>{t(ui.contactSales)}</Link>
+              <Link to="/contact" search={{ type: "quote" }}>
+                {t(ui.contactSales)}
+              </Link>
             </Button>
           </div>
         </div>
@@ -58,12 +66,18 @@ function EamPage() {
       <Section>
         <SectionHeading
           eyebrow={t({ fr: "Enjeux", en: "Challenges" })}
-          title={t({ fr: "Les problèmes que nous voulons résoudre", en: "The problems we set out to solve" })}
+          title={t({
+            fr: "Les problèmes que nous voulons résoudre",
+            en: "The problems we set out to solve",
+          })}
         />
         <ul className="mt-10 grid gap-4 md:grid-cols-2">
           {eamChallenges.map((c) => (
             <li key={c.en} className="flex gap-3 rounded-xl border bg-card p-5">
-              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-brand-orange-ink" aria-hidden />
+              <AlertTriangle
+                className="mt-0.5 h-5 w-5 shrink-0 text-brand-orange-ink"
+                aria-hidden
+              />
               <span>{t(c)}</span>
             </li>
           ))}

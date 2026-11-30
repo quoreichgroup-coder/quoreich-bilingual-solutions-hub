@@ -7,6 +7,7 @@ import { nav, ui } from "@/content/site";
 import { useT } from "@/lib/i18n";
 import { LanguageSwitcher } from "./language-switcher";
 import { Logo } from "./logo";
+import { ThemeSwitcher } from "./theme-switcher";
 
 export function SiteHeader() {
   const t = useT();
@@ -14,12 +15,21 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b bg-card/90 backdrop-blur">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
+      >
+        {t({ fr: "Aller au contenu principal", en: "Skip to main content" })}
+      </a>
       <div className="container-page flex h-16 items-center justify-between gap-4 md:h-20">
         <Link to="/" aria-label="QUOREICH GROUP" className="shrink-0">
           <Logo className="h-9 md:h-11" />
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
+        <nav
+          className="hidden items-center gap-1 lg:flex"
+          aria-label={t({ fr: "Navigation principale", en: "Main navigation" })}
+        >
           {nav.slice(1).map((item) => (
             <Link
               key={item.to}
@@ -34,6 +44,7 @@ export function SiteHeader() {
 
         <div className="hidden items-center gap-3 lg:flex">
           <LanguageSwitcher />
+          <ThemeSwitcher />
           <Button asChild>
             <Link to="/contact">{t(ui.talk)}</Link>
           </Button>
@@ -41,6 +52,7 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-2 lg:hidden">
           <LanguageSwitcher />
+          <ThemeSwitcher />
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" aria-label={t(ui.menu)}>
@@ -49,7 +61,10 @@ export function SiteHeader() {
             </SheetTrigger>
             <SheetContent side="right" className="w-72">
               <SheetTitle className="sr-only">{t(ui.menu)}</SheetTitle>
-              <nav className="mt-8 flex flex-col gap-1" aria-label="Mobile">
+              <nav
+                className="mt-8 flex flex-col gap-1"
+                aria-label={t({ fr: "Navigation mobile", en: "Mobile navigation" })}
+              >
                 {nav.map((item) => (
                   <Link
                     key={item.to}

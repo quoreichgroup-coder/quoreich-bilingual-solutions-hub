@@ -3,14 +3,16 @@ import { Check } from "lucide-react";
 import { FinalCta, PageHero, Section } from "@/components/site/sections";
 import { services } from "@/content/site";
 import { useT } from "@/lib/i18n";
-import { pageMeta } from "@/lib/seo";
+import { pageLinks, pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/services")({
   head: () => ({
     meta: pageMeta(
       "Services",
       "IT consulting, software development, ERP integration, data analytics, automation and technical support by QUOREICH GROUP.",
+      "/services",
     ),
+    links: pageLinks("/services"),
   }),
   component: ServicesPage,
 });
@@ -21,7 +23,10 @@ function ServicesPage() {
     <>
       <PageHero
         eyebrow={t({ fr: "Services", en: "Services" })}
-        title={t({ fr: "Un accompagnement technologique de bout en bout", en: "End-to-end technology support" })}
+        title={t({
+          fr: "Un accompagnement technologique de bout en bout",
+          en: "End-to-end technology support",
+        })}
         text={t({
           fr: "Du conseil à la mise en production, nous vous aidons à moderniser vos systèmes et vos processus.",
           en: "From consulting to production, we help you modernise your systems and processes.",

@@ -1,38 +1,58 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useRef } from "react";
 import { ArrowRight, Check } from "lucide-react";
 import heroImage from "@/assets/hero-maintenance.jpg";
+import { CursorFollower } from "@/components/site/cursor-follower";
 import { ExpertiseIcon } from "@/components/site/expertise-icon";
 import { FinalCta, Section, SectionHeading } from "@/components/site/sections";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { approach, eamModules, eamStatus, expertise, industries, principles, productStatusLabel, ui } from "@/content/site";
+import {
+  approach,
+  eamModules,
+  eamStatus,
+  expertise,
+  industries,
+  principles,
+  productStatusLabel,
+  ui,
+} from "@/content/site";
 import { useT } from "@/lib/i18n";
-import { pageMeta } from "@/lib/seo";
+import { pageLinks, pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: pageMeta(
       "Logiciels d'entreprise & services technologiques",
       "QUOREICH GROUP develops enterprise software and technology solutions that help organisations modernise operations and make better decisions.",
+      "/",
     ),
+    links: pageLinks("/"),
   }),
   component: HomePage,
 });
 
 function HomePage() {
   const t = useT();
+  const heroRef = useRef<HTMLElement>(null);
 
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden bg-card">
-        <div className="bg-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_top_left,black,transparent_70%)]" aria-hidden />
+      <section className="relative overflow-hidden bg-card" ref={heroRef}>
+        <CursorFollower containerRef={heroRef} />
+        <div
+          className="bg-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_top_left,black,transparent_70%)]"
+          aria-hidden
+        />
         <div className="container-page relative grid items-center gap-12 py-16 md:py-24 lg:grid-cols-[1.05fr_1fr]">
           <div>
             <p className="eyebrow">Intelligence Beyond Boundaries</p>
             <h1 className="mt-5 font-display text-4xl font-semibold leading-[1.08] tracking-tight md:text-6xl">
               {t({ fr: "Technologie intelligente.", en: "Intelligent technology." })}{" "}
-              <span className="text-primary">{t({ fr: "Impact réel.", en: "Real business impact." })}</span>
+              <span className="text-primary">
+                {t({ fr: "Impact réel.", en: "Real business impact." })}
+              </span>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
               {t({
@@ -52,7 +72,10 @@ function HomePage() {
             </div>
           </div>
           <div className="relative">
-            <div className="absolute -left-4 -top-4 h-24 w-24 rounded-xl bg-brand-orange/20" aria-hidden />
+            <div
+              className="absolute -left-4 -top-4 h-24 w-24 rounded-xl bg-brand-orange/20"
+              aria-hidden
+            />
             <img
               src={heroImage}
               alt={t({
@@ -72,7 +95,10 @@ function HomePage() {
         <div className="grid gap-8 md:grid-cols-[1fr_1.4fr] md:items-end">
           <SectionHeading
             eyebrow={t({ fr: "Qui sommes-nous", en: "Who we are" })}
-            title={t({ fr: "Une société technologique ancrée au Burkina Faso.", en: "A technology company rooted in Burkina Faso." })}
+            title={t({
+              fr: "Une société technologique ancrée au Burkina Faso.",
+              en: "A technology company rooted in Burkina Faso.",
+            })}
           />
           <div>
             <p className="text-lg leading-relaxed text-muted-foreground">
@@ -81,8 +107,12 @@ function HomePage() {
                 en: "We build enterprise software and help organisations modernise their processes, with regional and international ambitions.",
               })}
             </p>
-            <Link to="/about" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
-              {t({ fr: "Découvrir QUOREICH GROUP", en: "About QUOREICH GROUP" })} <ArrowRight className="h-4 w-4" />
+            <Link
+              to="/about"
+              className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+            >
+              {t({ fr: "Découvrir QUOREICH GROUP", en: "About QUOREICH GROUP" })}{" "}
+              <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </div>
@@ -109,7 +139,8 @@ function HomePage() {
               <h3 className="mt-5 text-lg font-semibold">{t(item.title)}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t(item.text)}</p>
               <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
-                {t(ui.learnMore)} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                {t(ui.learnMore)}{" "}
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </span>
             </Link>
           ))}
@@ -121,12 +152,16 @@ function HomePage() {
         <div className="container-page grid gap-12 lg:grid-cols-2 lg:items-center">
           <div>
             <div className="flex items-center gap-3">
-              <p className="eyebrow text-brand-orange">{t({ fr: "Produit phare", en: "Featured product" })}</p>
+              <p className="eyebrow text-brand-orange">
+                {t({ fr: "Produit phare", en: "Featured product" })}
+              </p>
               <Badge variant="outline" className="border-ink-border text-ink-foreground">
                 {t(productStatusLabel[eamStatus])}
               </Badge>
             </div>
-            <h2 className="mt-4 font-display text-4xl font-semibold text-ink-foreground md:text-5xl">QUOREICH EAM</h2>
+            <h2 className="mt-4 font-display text-4xl font-semibold text-ink-foreground md:text-5xl">
+              QUOREICH EAM
+            </h2>
             <p className="mt-5 text-lg leading-relaxed text-ink-muted">
               {t({
                 fr: "Une plateforme de gestion des actifs et de la maintenance pour structurer vos opérations, suivre vos équipements et gagner en visibilité.",
@@ -160,7 +195,10 @@ function HomePage() {
       <Section>
         <SectionHeading
           eyebrow={t({ fr: "Secteurs", en: "Industries" })}
-          title={t({ fr: "Pensé pour les opérations exigeantes", en: "Built for demanding operations" })}
+          title={t({
+            fr: "Pensé pour les opérations exigeantes",
+            en: "Built for demanding operations",
+          })}
           text={t({
             fr: "Les secteurs auxquels nos solutions s'adressent et les enjeux qu'elles visent.",
             en: "The sectors our solutions target and the challenges they address.",
@@ -180,7 +218,10 @@ function HomePage() {
       <Section className="border-y bg-card">
         <SectionHeading
           eyebrow={t({ fr: "Notre démarche", en: "Our approach" })}
-          title={t({ fr: "Une méthode claire, de l'idée au support", en: "A clear method, from idea to support" })}
+          title={t({
+            fr: "Une méthode claire, de l'idée au support",
+            en: "A clear method, from idea to support",
+          })}
         />
         <ol className="mt-12 grid gap-6 md:grid-cols-5">
           {approach.map((step, i) => (
@@ -197,7 +238,10 @@ function HomePage() {
       <Section>
         <SectionHeading
           eyebrow={t({ fr: "Pourquoi QUOREICH GROUP", en: "Why QUOREICH GROUP" })}
-          title={t({ fr: "Les principes qui guident notre travail", en: "The principles behind our work" })}
+          title={t({
+            fr: "Les principes qui guident notre travail",
+            en: "The principles behind our work",
+          })}
         />
         <div className="mt-12 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
           {principles.map((p) => (

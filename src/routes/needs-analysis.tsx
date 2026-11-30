@@ -9,14 +9,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { analyzeMaintenanceNeeds } from "@/lib/needs-analysis.functions";
 import type { NeedsAnalysisError, NeedsAnalysisResult } from "@/lib/ai/needs-analysis.server";
 import { useLang, useT } from "@/lib/i18n";
-import { pageMeta } from "@/lib/seo";
+import { pageLinks, pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/needs-analysis")({
   head: () => ({
     meta: pageMeta(
       "Needs analysis",
       "Describe your maintenance needs and get AI-powered recommendations for QUOREICH GROUP services and solutions.",
+      "/needs-analysis",
     ),
+    links: pageLinks("/needs-analysis"),
   }),
   component: NeedsAnalysisPage,
 });
@@ -98,7 +100,10 @@ function NeedsAnalysisPage() {
       />
       <Section>
         <div className="mx-auto max-w-3xl">
-          <form onSubmit={onSubmit} className="grid gap-5 rounded-xl border bg-card p-6 shadow-card md:p-10">
+          <form
+            onSubmit={onSubmit}
+            className="grid gap-5 rounded-xl border bg-card p-6 shadow-card md:p-10"
+          >
             <div className="space-y-2">
               <Label htmlFor="description">
                 {t({ fr: "Votre contexte et vos besoins", en: "Your context and needs" })}
@@ -146,8 +151,11 @@ function NeedsAnalysisPage() {
                 <p className="mt-2 text-muted-foreground">{state.result.summary}</p>
               </div>
               <ul className="grid gap-4">
-                {state.result.recommendations.map((rec) => (
-                  <li key={`${rec.kind}-${rec.title}`} className="rounded-xl border bg-card p-6 shadow-card">
+                {state.result.recommendations.map((rec, index) => (
+                  <li
+                    key={`${rec.kind}-${rec.title}-${index}`}
+                    className="rounded-xl border bg-card p-6 shadow-card"
+                  >
                     <div className="flex items-start gap-3">
                       <Wrench className="mt-1 size-5 shrink-0 text-primary" />
                       <div>
@@ -159,7 +167,7 @@ function NeedsAnalysisPage() {
                         <h3 className="mt-1 font-semibold">{rec.title}</h3>
                         <p className="mt-1 text-sm text-muted-foreground">{rec.reason}</p>
                         <Button asChild variant="link" className="mt-2 h-auto p-0">
-                          <a href={rec.link}>{t({ fr: "En savoir plus", en: "Learn more" })}</a>
+                          <Link to={rec.link}>{t({ fr: "En savoir plus", en: "Learn more" })}</Link>
                         </Button>
                       </div>
                     </div>

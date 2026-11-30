@@ -302,41 +302,98 @@ export const services: { title: Bi; text: Bi; points: Bi[] }[] = [
 export const eamModules: { title: Bi; text: Bi }[] = [
   {
     title: { fr: "Gestion des équipements", en: "Equipment management" },
-    text: { fr: "Fiche technique, historique et hiérarchie des équipements.", en: "Technical records, history and equipment hierarchy." },
+    text: {
+      fr: "Fiche technique, historique et hiérarchie des équipements.",
+      en: "Technical records, history and equipment hierarchy.",
+    },
   },
   {
     title: { fr: "Postes techniques", en: "Functional locations" },
-    text: { fr: "Structuration de vos sites et installations.", en: "Structure your sites and installations." },
+    text: {
+      fr: "Structuration de vos sites et installations.",
+      en: "Structure your sites and installations.",
+    },
   },
   {
     title: { fr: "Avis de maintenance", en: "Maintenance notifications" },
-    text: { fr: "Signalement et qualification des anomalies.", en: "Report and qualify anomalies." },
+    text: {
+      fr: "Signalement et qualification des anomalies.",
+      en: "Report and qualify anomalies.",
+    },
   },
   {
     title: { fr: "Ordres de travail", en: "Work orders" },
-    text: { fr: "Planification, exécution et clôture des interventions.", en: "Plan, execute and close interventions." },
+    text: {
+      fr: "Planification, exécution et clôture des interventions.",
+      en: "Plan, execute and close interventions.",
+    },
   },
   {
     title: { fr: "Maintenance préventive", en: "Preventive maintenance" },
-    text: { fr: "Plans et gammes de maintenance récurrents.", en: "Recurring maintenance plans and task lists." },
+    text: {
+      fr: "Plans et gammes de maintenance récurrents.",
+      en: "Recurring maintenance plans and task lists.",
+    },
   },
   {
     title: { fr: "Analytique maintenance", en: "Maintenance analytics" },
-    text: { fr: "Indicateurs de disponibilité et de coûts.", en: "Availability and cost indicators." },
+    text: {
+      fr: "Indicateurs de disponibilité et de coûts.",
+      en: "Availability and cost indicators.",
+    },
   },
 ];
 
 export const eamChallenges: Bi[] = [
-  { fr: "Historique des interventions dispersé entre fichiers et papier", en: "Intervention history scattered across spreadsheets and paper" },
-  { fr: "Arrêts non planifiés difficiles à anticiper", en: "Unplanned downtime that is hard to anticipate" },
-  { fr: "Peu de visibilité sur la charge et les coûts de maintenance", en: "Little visibility on maintenance workload and costs" },
-  { fr: "Maintenance préventive suivie manuellement", en: "Preventive maintenance tracked manually" },
+  {
+    fr: "Historique des interventions dispersé entre fichiers et papier",
+    en: "Intervention history scattered across spreadsheets and paper",
+  },
+  {
+    fr: "Arrêts non planifiés difficiles à anticiper",
+    en: "Unplanned downtime that is hard to anticipate",
+  },
+  {
+    fr: "Peu de visibilité sur la charge et les coûts de maintenance",
+    en: "Little visibility on maintenance workload and costs",
+  },
+  {
+    fr: "Maintenance préventive suivie manuellement",
+    en: "Preventive maintenance tracked manually",
+  },
 ];
 
 export const values: { title: Bi; text: Bi }[] = [
-  { title: { fr: "Innovation", en: "Innovation" }, text: { fr: "Chercher la meilleure solution, pas la plus à la mode.", en: "Seek the best solution, not the trendiest one." } },
-  { title: { fr: "Intégrité", en: "Integrity" }, text: { fr: "Transparence sur ce que nous livrons et quand.", en: "Transparency about what we deliver and when." } },
-  { title: { fr: "Excellence", en: "Excellence" }, text: { fr: "Un haut niveau d'exigence technique.", en: "High technical standards." } },
-  { title: { fr: "Collaboration", en: "Collaboration" }, text: { fr: "Construire avec nos clients, pas seulement pour eux.", en: "Build with our clients, not just for them." } },
-  { title: { fr: "Amélioration continue", en: "Continuous improvement" }, text: { fr: "Apprendre et progresser à chaque projet.", en: "Learn and improve with every project." } },
+  {
+    title: { fr: "Innovation", en: "Innovation" },
+    text: {
+      fr: "Chercher la meilleure solution, pas la plus à la mode.",
+      en: "Seek the best solution, not the trendiest one.",
+    },
+  },
+  {
+    title: { fr: "Intégrité", en: "Integrity" },
+    text: {
+      fr: "Transparence sur ce que nous livrons et quand.",
+      en: "Transparency about what we deliver and when.",
+    },
+  },
+  {
+    title: { fr: "Excellence", en: "Excellence" },
+    text: { fr: "Un haut niveau d'exigence technique.", en: "High technical standards." },
+  },
+  {
+    title: { fr: "Collaboration", en: "Collaboration" },
+    text: {
+      fr: "Construire avec nos clients, pas seulement pour eux.",
+      en: "Build with our clients, not just for them.",
+    },
+  },
+  {
+    title: { fr: "Amélioration continue", en: "Continuous improvement" },
+    text: {
+      fr: "Apprendre et progresser à chaque projet.",
+      en: "Learn and improve with every project.",
+    },
+  },
 ];

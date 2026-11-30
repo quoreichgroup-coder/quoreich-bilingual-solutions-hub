@@ -1,5 +1,3 @@
-import logoColor from "@/assets/quoreich-logo-t.png.asset.json";
-import logoWhite from "@/assets/quoreich-logo-white.png.asset.json";
 import { cn } from "@/lib/utils";
 
 interface LogoProps {
@@ -9,7 +7,7 @@ interface LogoProps {
 
 /** Official QUOREICH GROUP logo (supplied asset, proportions preserved). */
 export function Logo({ variant = "color", className }: LogoProps) {
-  const src = variant === "white" ? logoWhite.url : logoColor.url;
+  const src = variant === "white" ? "/quoreich-logo-white.png" : "/quoreich-logo.png";
   return (
     <img
       src={src}

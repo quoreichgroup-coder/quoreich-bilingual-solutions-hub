@@ -51,7 +51,10 @@ export function SiteFooter() {
             <ul className="mt-4 space-y-3">
               {col.links.map((link) => (
                 <li key={link.to}>
-                  <Link to={link.to} className="text-sm text-ink-muted transition-colors hover:text-ink-foreground">
+                  <Link
+                    to={link.to}
+                    className="text-sm text-ink-muted transition-colors hover:text-ink-foreground"
+                  >
                     {t(link.label)}
                   </Link>
                 </li>
@@ -62,7 +65,10 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-ink-border">
         <div className="container-page flex flex-col gap-2 py-6 text-xs text-ink-muted md:flex-row md:justify-between">
-          <span>© {year} QUOREICH GROUP SARL. {t({ fr: "Tous droits réservés.", en: "All rights reserved." })}</span>
+          <span>
+            © {year} QUOREICH GROUP SARL.{" "}
+            {t({ fr: "Tous droits réservés.", en: "All rights reserved." })}
+          </span>
           <span className="text-brand-orange">Intelligence Beyond Boundaries</span>
         </div>
       </div>

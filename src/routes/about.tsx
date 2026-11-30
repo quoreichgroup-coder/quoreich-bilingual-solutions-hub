@@ -2,14 +2,16 @@ import { createFileRoute } from "@tanstack/react-router";
 import { FinalCta, PageHero, Section, SectionHeading } from "@/components/site/sections";
 import { values } from "@/content/site";
 import { useT } from "@/lib/i18n";
-import { pageMeta } from "@/lib/seo";
+import { pageLinks, pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: pageMeta(
       "À propos",
       "QUOREICH GROUP SARL is a Burkina Faso-based technology company developing enterprise software and technology services.",
+      "/about",
     ),
+    links: pageLinks("/about"),
   }),
   component: AboutPage,
 });
@@ -20,7 +22,7 @@ function AboutPage() {
     <>
       <PageHero
         eyebrow={t({ fr: "À propos", en: "About us" })}
-        title="Intelligence Beyond Boundaries"
+        title={t({ fr: "L'intelligence sans frontières", en: "Intelligence Beyond Boundaries" })}
         text={t({
           fr: "QUOREICH GROUP SARL est une société technologique basée au Burkina Faso qui développe des logiciels d'entreprise et des services technologiques.",
           en: "QUOREICH GROUP SARL is a Burkina Faso-based technology company developing enterprise software and technology services.",
@@ -49,7 +51,10 @@ function AboutPage() {
         </div>
       </Section>
       <Section className="border-y bg-card">
-        <SectionHeading eyebrow={t({ fr: "Valeurs", en: "Values" })} title={t({ fr: "Nos valeurs", en: "Our values" })} />
+        <SectionHeading
+          eyebrow={t({ fr: "Valeurs", en: "Values" })}
+          title={t({ fr: "Nos valeurs", en: "Our values" })}
+        />
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
           {values.map((v) => (
             <div key={v.title.en} className="border-t-2 border-brand-orange pt-4">
@@ -62,7 +67,10 @@ function AboutPage() {
       <Section>
         <SectionHeading
           eyebrow={t({ fr: "Présence", en: "Where we are" })}
-          title={t({ fr: "Basés au Burkina Faso, tournés vers le monde", en: "Based in Burkina Faso, looking outward" })}
+          title={t({
+            fr: "Basés au Burkina Faso, tournés vers le monde",
+            en: "Based in Burkina Faso, looking outward",
+          })}
           text={t({
             fr: "Notre siège est au Burkina Faso. Nous accompagnons des projets en Afrique de l'Ouest et à l'international.",
             en: "Our headquarters are in Burkina Faso. We support projects across West Africa and internationally.",

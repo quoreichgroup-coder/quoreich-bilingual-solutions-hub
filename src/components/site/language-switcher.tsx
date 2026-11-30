@@ -30,7 +30,9 @@ export function LanguageSwitcher({ className }: { className?: string }) {
           aria-pressed={lang === option}
           className={cn(
             "rounded px-2.5 py-1 uppercase transition-colors",
-            lang === option ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+            lang === option
+              ? "bg-primary text-primary-foreground"
+              : "text-muted-foreground hover:text-foreground",
           )}
         >
           {option}

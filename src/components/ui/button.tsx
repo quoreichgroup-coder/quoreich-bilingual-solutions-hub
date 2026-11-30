@@ -17,7 +17,8 @@ const buttonVariants = cva(
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
         accent: "bg-brand-orange text-ink shadow-sm hover:bg-brand-orange-hover",
-        inverse: "border border-ink-border bg-transparent text-ink-foreground hover:bg-ink-foreground/10",
+        inverse:
+          "border border-ink-border bg-transparent text-ink-foreground hover:bg-ink-foreground/10",
       },
       size: {
         default: "h-10 px-5 py-2",

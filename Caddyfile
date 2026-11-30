@@ -1,0 +1,27 @@
+(security_headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}
+
+quoreichgroup.bf, www.quoreichgroup.bf {
+	import security_headers
+	reverse_proxy 127.0.0.1:3000
+}
+
+eam.quoreichgroup.bf {
+	redir https://quoreichgroup.bf/solutions/quoreich-eam 301
+}
+
+api.quoreichgroup.bf {
+	import security_headers
+	reverse_proxy 127.0.0.1:3001
+}
+
+objects.quoreichgroup.bf {
+	reverse_proxy 127.0.0.1:9000
+}

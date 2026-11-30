@@ -1,0 +1,281 @@
+import { ConflictException, NotFoundException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
+import { PrismaService } from '../prisma.service';
+import { CreateOrderDto } from './dto/create-order.dto';
+import { OrdersService } from './orders.service';
+
+describe('OrdersService', () => {
+  const product = { id: 7, name: 'Stoneware cup', price: '12.50', stock: 5 };
+  const orderCreate = vi.fn();
+  const orderUpdate = vi.fn();
+  const orderUpdateMany = vi.fn();
+  const orderDelete = vi.fn();
+  const orderItemDeleteMany = vi.fn();
+  const findMany = vi.fn();
+  const findUnique = vi.fn();
+  const updateMany = vi.fn();
+  const productUpdate = vi.fn();
+  const transaction = {
+    product: {
+      findUnique: vi.fn().mockResolvedValue(product),
+      updateMany,
+      update: productUpdate,
+    },
+    order: {
+      create: orderCreate,
+      findUnique,
+      update: orderUpdate,
+      updateMany: orderUpdateMany,
+      delete: orderDelete,
+    },
+    orderItem: { deleteMany: orderItemDeleteMany },
+  };
+  const prisma = {
+    $transaction: vi.fn((run: (client: Prisma.TransactionClient) => unknown) =>
+      run(transaction as unknown as Prisma.TransactionClient),
+    ),
+    order: { findMany, findUnique },
+  } as unknown as PrismaService;
+  const service = new OrdersService(prisma);
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('creates a COD order for the authenticated user using current product prices', async () => {
+    orderCreate.mockResolvedValue({ id: 24 });
+    updateMany.mockResolvedValue({ count: 1 });
+    const checkout = {
+      items: [{ productId: 7, quantity: 2 }],
+      shippingName: 'Customer',
+      phone: '5550100',
+      address: '12 Market Street',
+      city: 'Paris',
+      postalCode: '75001',
+    } as CreateOrderDto;
+
+    await service.create(41, checkout);
+
+    expect(updateMany).toHaveBeenCalledWith({
+      where: { id: 7, stock: { gte: 2 } },
+      data: { stock: { decrement: 2 } },
+    });
+    expect(orderCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          userId: 41,
+          total: '25.00',
+          paymentMethod: 'COD',
+          status: 'PENDING',
+          shippingName: 'Customer',
+        }),
+      }),
+    );
+  });
+
+  it('scopes customer order lists to the authenticated user', async () => {
+    findMany.mockResolvedValue([]);
+
+    await service.findAll(41, false);
+
+    expect(findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { userId: 41 } }),
+    );
+  });
+
+  it('hides another customer’s order from detail requests', async () => {
+    findUnique.mockResolvedValue({ id: 5, userId: 99 });
+
+    await expect(service.findOne(5, 41, false)).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+  });
+
+  it('restores reserved stock once when an order is cancelled', async () => {
+    const updatedAt = new Date('2026-10-01T10:00:00.000Z');
+    findUnique.mockResolvedValue({
+      id: 24,
+      status: 'PENDING',
+      updatedAt,
+      items: [{ productId: 7, quantity: 2 }],
+    });
+    orderUpdateMany.mockResolvedValue({ count: 1 });
+    orderUpdate.mockResolvedValue({ id: 24, status: 'CANCELLED' });
+
+    await service.update(24, { status: 'CANCELLED' });
+
+    expect(orderUpdateMany).toHaveBeenCalledWith({
+      where: { id: 24, status: 'PENDING', updatedAt },
+      data: { status: 'CANCELLED' },
+    });
+    expect(productUpdate).toHaveBeenCalledWith({
+      where: { id: 7 },
+      data: { stock: { increment: 2 } },
+    });
+  });
+
+  it('does not restore stock again for an already cancelled order', async () => {
+    findUnique.mockResolvedValue({
+      id: 24,
+      status: 'CANCELLED',
+      updatedAt: new Date(),
+      items: [{ productId: 7, quantity: 2 }],
+    });
+    orderUpdate.mockResolvedValue({ id: 24, status: 'CANCELLED' });
+
+    await service.update(24, { status: 'CANCELLED' });
+
+    expect(orderUpdateMany).not.toHaveBeenCalled();
+    expect(productUpdate).not.toHaveBeenCalled();
+    expect(updateMany).not.toHaveBeenCalled();
+  });
+
+  it('does not restore stock when cancelling an order that was shipped', async () => {
+    findUnique.mockResolvedValue({
+      id: 24,
+      status: 'SHIPPED',
+      updatedAt: new Date(),
+      items: [{ productId: 7, quantity: 2 }],
+    });
+    orderUpdateMany.mockResolvedValue({ count: 1 });
+    orderUpdate.mockResolvedValue({ id: 24, status: 'CANCELLED' });
+
+    await service.update(24, { status: 'CANCELLED' });
+
+    expect(productUpdate).not.toHaveBeenCalled();
+  });
+
+  it('reserves stock again when reactivating a cancelled order', async () => {
+    const updatedAt = new Date('2026-10-01T10:00:00.000Z');
+    findUnique.mockResolvedValue({
+      id: 24,
+      status: 'CANCELLED',
+      updatedAt,
+      items: [{ productId: 7, quantity: 2 }],
+    });
+    updateMany.mockResolvedValue({ count: 1 });
+    orderUpdateMany.mockResolvedValue({ count: 1 });
+    orderUpdate.mockResolvedValue({ id: 24, status: 'PENDING' });
+
+    await service.update(24, { status: 'PENDING' });
+
+    expect(updateMany).toHaveBeenCalledWith({
+      where: { id: 7, stock: { gte: 2 } },
+      data: { stock: { decrement: 2 } },
+    });
+  });
+
+  it('rejects reactivating an order if its items are no longer in stock', async () => {
+    findUnique.mockResolvedValue({
+      id: 24,
+      status: 'CANCELLED',
+      updatedAt: new Date(),
+      items: [{ productId: 7, quantity: 2 }],
+    });
+    updateMany.mockResolvedValue({ count: 0 });
+
+    await expect(
+      service.update(24, { status: 'PENDING' }),
+    ).rejects.toBeInstanceOf(ConflictException);
+
+    expect(orderUpdate).not.toHaveBeenCalled();
+  });
+
+  it('rejects stale cancellation attempts without changing stock', async () => {
+    findUnique.mockResolvedValue({
+      id: 24,
+      status: 'PENDING',
+      updatedAt: new Date(),
+      items: [{ productId: 7, quantity: 2 }],
+    });
+    orderUpdateMany.mockResolvedValue({ count: 0 });
+
+    await expect(
+      service.update(24, { status: 'CANCELLED' }),
+    ).rejects.toBeInstanceOf(ConflictException);
+
+    expect(productUpdate).not.toHaveBeenCalled();
+  });
+
+  it('restores stock once when concurrent requests cancel the same order', async () => {
+    findUnique.mockResolvedValue({
+      id: 24,
+      status: 'PENDING',
+      updatedAt: new Date('2026-10-01T10:00:00.000Z'),
+      items: [{ productId: 7, quantity: 2 }],
+    });
+    orderUpdateMany
+      .mockResolvedValueOnce({ count: 1 })
+      .mockResolvedValueOnce({ count: 0 });
+    orderUpdate.mockResolvedValue({ id: 24, status: 'CANCELLED' });
+
+    const results = await Promise.allSettled([
+      service.update(24, { status: 'CANCELLED' }),
+      service.update(24, { status: 'CANCELLED' }),
+    ]);
+
+    expect(
+      results.filter((result) => result.status === 'fulfilled'),
+    ).toHaveLength(1);
+    expect(
+      results.filter((result) => result.status === 'rejected'),
+    ).toHaveLength(1);
+    expect(productUpdate).toHaveBeenCalledTimes(1);
+  });
+
+  it('restores stock when deleting a non-cancelled order', async () => {
+    const updatedAt = new Date('2026-10-01T10:00:00.000Z');
+    findUnique.mockResolvedValue({
+      id: 24,
+      status: 'PENDING',
+      updatedAt,
+      items: [{ productId: 7, quantity: 2 }],
+    });
+    orderUpdateMany.mockResolvedValue({ count: 1 });
+    orderItemDeleteMany.mockResolvedValue({ count: 1 });
+    orderDelete.mockResolvedValue({ id: 24 });
+
+    await service.remove(24);
+
+    expect(orderUpdateMany).toHaveBeenCalledWith({
+      where: { id: 24, status: 'PENDING', updatedAt },
+      data: { updatedAt: new Date(updatedAt.getTime() + 1) },
+    });
+    expect(productUpdate).toHaveBeenCalledWith({
+      where: { id: 7 },
+      data: { stock: { increment: 2 } },
+    });
+  });
+
+  it('does not restore stock when deleting an already cancelled order', async () => {
+    findUnique.mockResolvedValue({
+      id: 24,
+      status: 'CANCELLED',
+      updatedAt: new Date(),
+      items: [{ productId: 7, quantity: 2 }],
+    });
+    orderUpdateMany.mockResolvedValue({ count: 1 });
+    orderItemDeleteMany.mockResolvedValue({ count: 1 });
+    orderDelete.mockResolvedValue({ id: 24 });
+
+    await service.remove(24);
+
+    expect(productUpdate).not.toHaveBeenCalled();
+  });
+
+  it('does not restore stock when deleting an order that was shipped', async () => {
+    findUnique.mockResolvedValue({
+      id: 24,
+      status: 'SHIPPED',
+      updatedAt: new Date(),
+      items: [{ productId: 7, quantity: 2 }],
+    });
+    orderUpdateMany.mockResolvedValue({ count: 1 });
+    orderItemDeleteMany.mockResolvedValue({ count: 1 });
+    orderDelete.mockResolvedValue({ id: 24 });
+
+    await service.remove(24);
+
+    expect(productUpdate).not.toHaveBeenCalled();
+  });
+});

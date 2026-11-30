@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -7,11 +8,15 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { Roles, RolesGuard } from '../auth/roles.guard';
+import { MinioService, type UploadedImage } from '../minio/minio.service';
 import {
   CreateSolutionDto,
   UpdateSolutionDto,
@@ -24,7 +29,22 @@ import { SolutionsService } from './solutions.service';
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles('ADMIN')
 export class AdminSolutionsController {
-  constructor(private readonly solutionsService: SolutionsService) {}
+  constructor(
+    private readonly solutionsService: SolutionsService,
+    private readonly minioService: MinioService,
+  ) {}
+
+  @Post('upload-image')
+  @UseInterceptors(
+    FileInterceptor('image', { limits: { fileSize: 5 * 1024 * 1024 } }),
+  )
+  async uploadImage(@UploadedFile() file?: UploadedImage) {
+    if (!file) {
+      throw new BadRequestException('Image file is required');
+    }
+    const url = await this.minioService.upload(file);
+    return { url };
+  }
 
   @Get()
   findAll() {

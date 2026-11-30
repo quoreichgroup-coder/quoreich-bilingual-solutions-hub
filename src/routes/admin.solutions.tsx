@@ -1,6 +1,6 @@
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { type ChangeEvent, type FormEvent, useCallback, useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Eye, Pencil, Plus, RefreshCw, Rocket, Trash2 } from "lucide-react";
+import { Eye, Pencil, Plus, RefreshCw, Rocket, Trash2, Upload } from "lucide-react";
 import { useAdminSession } from "@/components/admin/admin-context";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
@@ -43,8 +43,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
-import { adminRequest, getAdminApiError } from "@/lib/admin-api";
+import { adminRequest, adminUpload, getAdminApiError } from "@/lib/admin-api";
 import { solutionStatusLabel, type Solution, type SolutionStatus } from "@/lib/solutions";
+import { slugify } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin/solutions")({
   component: AdminSolutionsPage,
@@ -98,6 +99,11 @@ function AdminSolutionsPage() {
   const [previewLanguage, setPreviewLanguage] = useState<"fr" | "en">("fr");
   const [formError, setFormError] = useState("");
   const [toDelete, setToDelete] = useState<Solution | null>(null);
+  const [slugValue, setSlugValue] = useState("");
+  const [slugManual, setSlugManual] = useState(false);
+  const [imageUrlValue, setImageUrlValue] = useState("");
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -119,9 +125,38 @@ function AdminSolutionsPage() {
     setEditing(solution);
     setPreview(null);
     setHasPreviewed(false);
+    setSlugValue(solution?.slug ?? "");
+    setSlugManual(Boolean(solution));
+    setImageUrlValue(solution?.imageUrl ?? "");
+    setUploadingImage(false);
+    setUploadProgress(0);
     setFormError("");
     setError("");
     setEditorOpen(true);
+  };
+
+  const handleImageUpload = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setUploadingImage(true);
+    setUploadProgress(0);
+    setFormError("");
+    try {
+      const formData = new FormData();
+      formData.append("image", file);
+      const uploaded = await adminUpload<{ url: string }>(
+        "/admin/solutions/upload-image",
+        formData,
+        setUploadProgress,
+      );
+      setImageUrlValue(uploaded.url);
+      setHasPreviewed(false);
+    } catch (uploadError) {
+      setFormError(getAdminApiError(uploadError));
+    } finally {
+      setUploadingImage(false);
+    }
   };
 
   const save = async (event: FormEvent<HTMLFormElement>) => {
@@ -400,13 +435,19 @@ function AdminSolutionsPage() {
             <section className="grid gap-4">
               <h3 className="font-semibold">Identité et visibilité</h3>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field
-                  label="Nom de la solution (FR)"
-                  name="nameFr"
-                  required
-                  defaultValue={editing?.nameFr}
-                  maxLength={160}
-                />
+                <div className="grid gap-2">
+                  <Label htmlFor="nameFr">Nom de la solution (FR)</Label>
+                  <Input
+                    id="nameFr"
+                    name="nameFr"
+                    required
+                    defaultValue={editing?.nameFr ?? ""}
+                    maxLength={160}
+                    onChange={(event) => {
+                      if (!slugManual) setSlugValue(slugify(event.target.value));
+                    }}
+                  />
+                </div>
                 <Field
                   label="Solution name (EN)"
                   name="nameEn"
@@ -414,25 +455,59 @@ function AdminSolutionsPage() {
                   defaultValue={editing?.nameEn}
                   maxLength={160}
                 />
-                <Field
-                  label="URL (slug)"
-                  name="slug"
-                  required
-                  defaultValue={editing?.slug}
-                  pattern="[a-z0-9]+(-[a-z0-9]+)*"
-                  maxLength={100}
-                  placeholder="mon-produit"
-                />
+                <div className="grid gap-2">
+                  <Label htmlFor="slug">URL (slug, auto-généré)</Label>
+                  <Input
+                    id="slug"
+                    name="slug"
+                    required
+                    value={slugValue}
+                    onChange={(event) => {
+                      setSlugManual(true);
+                      setSlugValue(event.target.value);
+                    }}
+                    pattern="[a-z0-9]+(-[a-z0-9]+)*"
+                    maxLength={100}
+                    placeholder="mon-produit"
+                  />
+                </div>
                 <p className="text-xs text-muted-foreground sm:col-span-2">
                   « quoreich-eam » est réservé à la page produit existante.
                 </p>
-                <Field
-                  label="Image principale (URL HTTPS)"
-                  name="imageUrl"
-                  type="url"
-                  defaultValue={editing?.imageUrl ?? ""}
-                  placeholder="https://…"
-                />
+                <div className="grid gap-2 sm:col-span-2">
+                  <Label htmlFor="imageUrl">Image principale (MinIO ou URL HTTPS)</Label>
+                  <div className="flex flex-wrap gap-2">
+                    <Input
+                      id="imageUrl"
+                      name="imageUrl"
+                      type="url"
+                      value={imageUrlValue}
+                      onChange={(event) => setImageUrlValue(event.target.value)}
+                      placeholder="https://…"
+                      className="min-w-60 flex-1"
+                    />
+                    <Button type="button" variant="outline" asChild disabled={uploadingImage}>
+                      <label className="cursor-pointer">
+                        <Upload data-icon="inline-start" />
+                        {uploadingImage ? `Envoi ${uploadProgress}%…` : "Téléverser"}
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp,image/gif"
+                          className="sr-only"
+                          onChange={(event) => void handleImageUpload(event)}
+                          disabled={uploadingImage}
+                        />
+                      </label>
+                    </Button>
+                  </div>
+                  {imageUrlValue && (
+                    <img
+                      src={imageUrlValue}
+                      alt="Aperçu de la solution"
+                      className="mt-1 h-28 w-48 rounded-lg border object-cover"
+                    />
+                  )}
+                </div>
                 <div className="grid gap-2">
                   <Label>Statut</Label>
                   <Select name="status" defaultValue={editing?.status ?? "IN_DEVELOPMENT"}>

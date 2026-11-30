@@ -10,6 +10,7 @@ import { OrdersModule } from './orders/orders.module';
 import { UsersModule } from './users/users.module';
 import { SolutionsModule } from './solutions/solutions.module';
 import { ContactModule } from './contact/contact.module';
+import { TrainingsModule } from './trainings/trainings.module';
 import { validateEnvironment } from './environment';
 
 @Module({
@@ -22,6 +23,7 @@ import { validateEnvironment } from './environment';
     OrdersModule,
     UsersModule,
     SolutionsModule,
+    TrainingsModule,
     ContactModule,
   ],
   controllers: [AppController],

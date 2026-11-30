@@ -4,6 +4,7 @@ import {
   ArrowRight,
   Boxes,
   Clock3,
+  GraduationCap,
   Lightbulb,
   Mail,
   PackageCheck,
@@ -58,6 +59,11 @@ type AdminSolutionSummary = {
   published: boolean;
 };
 
+type AdminTrainingSummary = {
+  id: number;
+  published: boolean;
+};
+
 const money = (amount: string | number) =>
   new Intl.NumberFormat("fr-FR", { style: "currency", currency: "USD" }).format(Number(amount));
 
@@ -74,6 +80,7 @@ export function AdminDashboard() {
   const [orders, setOrders] = useState<AdminOrder[]>([]);
   const [inquiries, setInquiries] = useState<AdminInquirySummary[]>([]);
   const [solutions, setSolutions] = useState<AdminSolutionSummary[]>([]);
+  const [trainings, setTrainings] = useState<AdminTrainingSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -84,13 +91,15 @@ export function AdminDashboard() {
       adminRequest<AdminOrder[]>("/orders"),
       adminRequest<AdminInquirySummary[]>("/contact"),
       adminRequest<AdminSolutionSummary[]>("/admin/solutions"),
+      adminRequest<AdminTrainingSummary[]>("/admin/trainings"),
     ])
-      .then(([nextProducts, nextOrders, nextInquiries, nextSolutions]) => {
+      .then(([nextProducts, nextOrders, nextInquiries, nextSolutions, nextTrainings]) => {
         if (!active) return;
         setProducts(nextProducts);
         setOrders(nextOrders);
         setInquiries(nextInquiries);
         setSolutions(nextSolutions);
+        setTrainings(nextTrainings);
       })
       .catch((requestError: unknown) => {
         if (active) setError(getAdminApiError(requestError));
@@ -109,6 +118,7 @@ export function AdminDashboard() {
   const newInquiries = inquiries.filter((inquiry) => inquiry.status === "NEW");
   const failedEmails = inquiries.filter((inquiry) => inquiry.notificationStatus === "FAILED");
   const publishedSolutions = solutions.filter((solution) => solution.published);
+  const publishedTrainings = trainings.filter((training) => training.published);
 
   return (
     <section className="grid gap-7">
@@ -182,6 +192,13 @@ export function AdminDashboard() {
           value={publishedSolutions.length}
           description={`${solutions.length} fiche(s) au total dans la vitrine`}
           icon={Lightbulb}
+          loading={loading}
+        />
+        <MetricCard
+          title="Formations publiées"
+          value={publishedTrainings.length}
+          description={`${trainings.length} formation(s) au catalogue`}
+          icon={GraduationCap}
           loading={loading}
         />
       </div>

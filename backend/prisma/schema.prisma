@@ -119,6 +119,35 @@ model ContactInquiry {
   @@map("contact_requests")
 }
 
+model Training {
+  id           Int            @id @default(autoincrement())
+  slug         String         @unique
+  titleFr      String
+  titleEn      String
+  summaryFr    String         @db.VarChar(500)
+  summaryEn    String         @db.VarChar(500)
+  audienceFr   String         @db.VarChar(500)
+  audienceEn   String         @db.VarChar(500)
+  objectivesFr String[]
+  objectivesEn String[]
+  syllabusFr   String[]
+  syllabusEn   String[]
+  durationFr   String         @db.VarChar(100)
+  durationEn   String         @db.VarChar(100)
+  category     String         @db.VarChar(100)
+  level        TrainingLevel  @default(INTERMEDIATE)
+  format       TrainingFormat @default(HYBRID)
+  priceLabel   String?        @db.VarChar(100)
+  nextSession  String?        @db.VarChar(120)
+  imageUrl     String?
+  featured     Boolean        @default(false)
+  published    Boolean        @default(false)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@index([published, featured, updatedAt])
+}
+
 enum Role {
   ADMIN
   CLIENT
@@ -165,4 +194,16 @@ enum ContactNotificationStatus {
   PENDING
   SENT
   FAILED
+}
+
+enum TrainingLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum TrainingFormat {
+  IN_PERSON
+  ONLINE
+  HYBRID
 }

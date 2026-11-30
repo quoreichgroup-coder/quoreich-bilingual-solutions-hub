@@ -23,10 +23,13 @@ import { Route as AdminContactRouteImport } from './routes/admin.contact'
 import { Route as AdminOrdersRouteImport } from './routes/admin.orders'
 import { Route as AdminProductsRouteImport } from './routes/admin.products'
 import { Route as AdminSolutionsRouteImport } from './routes/admin.solutions'
+import { Route as AdminTrainingsRouteImport } from './routes/admin.trainings'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as SolutionsIndexRouteImport } from './routes/solutions.index'
 import { Route as SolutionsSlugRouteImport } from './routes/solutions.$slug'
 import { Route as SolutionsQuoreichEamRouteImport } from './routes/solutions.quoreich-eam'
+import { Route as TrainingIndexRouteImport } from './routes/training.index'
+import { Route as TrainingSlugRouteImport } from './routes/training.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -98,6 +101,11 @@ const AdminSolutionsRoute = AdminSolutionsRouteImport.update({
   path: '/solutions',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminTrainingsRoute = AdminTrainingsRouteImport.update({
+  id: '/trainings',
+  path: '/trainings',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminUsersRoute = AdminUsersRouteImport.update({
   id: '/users',
   path: '/users',
@@ -118,6 +126,16 @@ const SolutionsQuoreichEamRoute = SolutionsQuoreichEamRouteImport.update({
   path: '/solutions/quoreich-eam',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TrainingIndexRoute = TrainingIndexRouteImport.update({
+  id: '/training/',
+  path: '/training/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrainingSlugRoute = TrainingSlugRouteImport.update({
+  id: '/training/$slug',
+  path: '/training/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -133,11 +151,14 @@ export interface FileRoutesByFullPath {
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/solutions': typeof AdminSolutionsRoute
+  '/admin/trainings': typeof AdminTrainingsRoute
   '/admin/users': typeof AdminUsersRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
   '/solutions/quoreich-eam': typeof SolutionsQuoreichEamRoute
+  '/training/$slug': typeof TrainingSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/solutions/': typeof SolutionsIndexRoute
+  '/training/': typeof TrainingIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -152,11 +173,14 @@ export interface FileRoutesByTo {
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/solutions': typeof AdminSolutionsRoute
+  '/admin/trainings': typeof AdminTrainingsRoute
   '/admin/users': typeof AdminUsersRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
   '/solutions/quoreich-eam': typeof SolutionsQuoreichEamRoute
+  '/training/$slug': typeof TrainingSlugRoute
   '/admin': typeof AdminIndexRoute
   '/solutions': typeof SolutionsIndexRoute
+  '/training': typeof TrainingIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -173,11 +197,14 @@ export interface FileRoutesById {
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/solutions': typeof AdminSolutionsRoute
+  '/admin/trainings': typeof AdminTrainingsRoute
   '/admin/users': typeof AdminUsersRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
   '/solutions/quoreich-eam': typeof SolutionsQuoreichEamRoute
+  '/training/$slug': typeof TrainingSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/solutions/': typeof SolutionsIndexRoute
+  '/training/': typeof TrainingIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -195,11 +222,14 @@ export interface FileRouteTypes {
     | '/admin/orders'
     | '/admin/products'
     | '/admin/solutions'
+    | '/admin/trainings'
     | '/admin/users'
     | '/solutions/$slug'
     | '/solutions/quoreich-eam'
+    | '/training/$slug'
     | '/admin/'
     | '/solutions/'
+    | '/training/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -214,11 +244,14 @@ export interface FileRouteTypes {
     | '/admin/orders'
     | '/admin/products'
     | '/admin/solutions'
+    | '/admin/trainings'
     | '/admin/users'
     | '/solutions/$slug'
     | '/solutions/quoreich-eam'
+    | '/training/$slug'
     | '/admin'
     | '/solutions'
+    | '/training'
   id:
     | '__root__'
     | '/'
@@ -234,11 +267,14 @@ export interface FileRouteTypes {
     | '/admin/orders'
     | '/admin/products'
     | '/admin/solutions'
+    | '/admin/trainings'
     | '/admin/users'
     | '/solutions/$slug'
     | '/solutions/quoreich-eam'
+    | '/training/$slug'
     | '/admin/'
     | '/solutions/'
+    | '/training/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -253,7 +289,9 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   SolutionsSlugRoute: typeof SolutionsSlugRoute
   SolutionsQuoreichEamRoute: typeof SolutionsQuoreichEamRoute
+  TrainingSlugRoute: typeof TrainingSlugRoute
   SolutionsIndexRoute: typeof SolutionsIndexRoute
+  TrainingIndexRoute: typeof TrainingIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -356,6 +394,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSolutionsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/trainings': {
+      id: '/admin/trainings'
+      path: '/trainings'
+      fullPath: '/admin/trainings'
+      preLoaderRoute: typeof AdminTrainingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/users': {
       id: '/admin/users'
       path: '/users'
@@ -384,6 +429,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SolutionsQuoreichEamRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/training/': {
+      id: '/training/'
+      path: '/training'
+      fullPath: '/training/'
+      preLoaderRoute: typeof TrainingIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/training/$slug': {
+      id: '/training/$slug'
+      path: '/training/$slug'
+      fullPath: '/training/$slug'
+      preLoaderRoute: typeof TrainingSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -392,6 +451,7 @@ interface AdminRouteChildren {
   AdminOrdersRoute: typeof AdminOrdersRoute
   AdminProductsRoute: typeof AdminProductsRoute
   AdminSolutionsRoute: typeof AdminSolutionsRoute
+  AdminTrainingsRoute: typeof AdminTrainingsRoute
   AdminUsersRoute: typeof AdminUsersRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
@@ -401,6 +461,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminOrdersRoute: AdminOrdersRoute,
   AdminProductsRoute: AdminProductsRoute,
   AdminSolutionsRoute: AdminSolutionsRoute,
+  AdminTrainingsRoute: AdminTrainingsRoute,
   AdminUsersRoute: AdminUsersRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
@@ -419,7 +480,9 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   SolutionsSlugRoute: SolutionsSlugRoute,
   SolutionsQuoreichEamRoute: SolutionsQuoreichEamRoute,
+  TrainingSlugRoute: TrainingSlugRoute,
   SolutionsIndexRoute: SolutionsIndexRoute,
+  TrainingIndexRoute: TrainingIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

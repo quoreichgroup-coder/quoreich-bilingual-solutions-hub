@@ -4,6 +4,7 @@ import {
   Activity,
   ArrowLeft,
   Boxes,
+  GraduationCap,
   LayoutDashboard,
   LogOut,
   Mail,
@@ -258,6 +259,7 @@ function AdminWorkspace({ user, logout }: { user: AdminIdentity; logout: () => v
       | "/admin/orders"
       | "/admin/users"
       | "/admin/solutions"
+      | "/admin/trainings"
       | "/admin/contact";
     label: string;
     icon: LucideIcon;
@@ -266,6 +268,7 @@ function AdminWorkspace({ user, logout }: { user: AdminIdentity; logout: () => v
     { to: "/admin", label: "Vue d’ensemble", icon: LayoutDashboard, exact: true },
     { to: "/admin/products", label: "Produits", icon: Boxes },
     { to: "/admin/solutions", label: "Solutions", icon: Lightbulb },
+    { to: "/admin/trainings", label: "Formations", icon: GraduationCap },
     { to: "/admin/orders", label: "Commandes", icon: ShoppingBag },
     { to: "/admin/contact", label: "Demandes de contact", icon: Mail },
     { to: "/admin/users", label: "Utilisateurs", icon: Users },

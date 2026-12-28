@@ -26,10 +26,13 @@ RUN apk add --no-cache openssl
 # Install only production dependencies
 COPY package*.json ./
 RUN npm ci --omit=dev && npm cache clean --force
+RUN ln -s parser.js node_modules/stream-json/src/jsonl/Parser.js
 
 # Copy built files and generated Prisma client from builder
 COPY --from=builder --chown=node:node /app/dist ./dist
 COPY --from=builder --chown=node:node /app/node_modules/.prisma ./node_modules/.prisma
+COPY --from=builder --chown=node:node /app/prisma ./prisma
+
 
 ENV NODE_ENV=production
 USER node

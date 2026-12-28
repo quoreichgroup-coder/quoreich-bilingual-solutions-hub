@@ -1,6 +1,7 @@
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsString,
+  IsNotEmpty,
   IsOptional,
   IsNumber,
   Min,
@@ -8,10 +9,13 @@ import {
   Max,
   IsInt,
 } from 'class-validator';
+import { IsOmittable } from '../../common/is-omittable';
 
 export class UpdateProductDto {
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
-  @IsOptional()
+  @IsNotEmpty()
+  @IsOmittable()
   @MaxLength(160)
   name?: string;
 
@@ -27,14 +31,14 @@ export class UpdateProductDto {
 
   @Type(() => Number)
   @IsNumber()
-  @IsOptional()
+  @IsOmittable()
   @Min(0.01)
   @Max(99999999.99)
   price?: number;
 
   @Type(() => Number)
   @IsInt()
-  @IsOptional()
+  @IsOmittable()
   @Min(0)
   @Max(1000000)
   stock?: number;

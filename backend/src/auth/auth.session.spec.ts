@@ -99,4 +99,22 @@ describe('JWT cookie session', () => {
 
     expect(response.status).toBe(401);
   });
+
+  it('rejects tokens issued before the last logout', async () => {
+    const account = { id: 8, role: 'CLIENT', active: true, tokenVersion: 1 };
+    findUnique.mockResolvedValue(account);
+    const status = async (ver?: number) => {
+      const token = jwt.sign({ sub: 8, ver });
+      const response = await fetch(`${await app.getUrl()}/auth/me`, {
+        headers: { cookie: `quoreich_session=${token}` },
+      });
+      return response.status;
+    };
+
+    expect(await status(1)).toBe(200);
+    expect(await status(0)).toBe(401);
+    expect(await status()).toBe(401);
+    findUnique.mockResolvedValue({ ...account, tokenVersion: 0 });
+    expect(await status()).toBe(200);
+  });
 });

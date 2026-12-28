@@ -9,15 +9,17 @@ import {
   Req,
   Res,
 } from '@nestjs/common';
-import { AuthService } from './auth.service';
+import { AuthService, DEVICE_TOKEN_DAYS } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { JwtAuthGuard } from './jwt-auth.guard';
+import { extractCookie, extractSessionCookie } from './jwt.strategy';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import type { Response } from 'express';
 
 const SESSION_COOKIE = 'quoreich_session';
+const DEVICE_COOKIE = 'quoreich_device';
 const SESSION_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
 
 function sessionCookieOptions() {
@@ -65,17 +67,29 @@ export class AuthController {
   @ApiResponse({ status: 200, description: 'Login successful' })
   async login(
     @Body() dto: LoginDto,
+    @Req() request: { headers?: { cookie?: string } },
     @Res({ passthrough: true }) response: Response,
   ) {
-    const result = await this.authService.login(dto);
+    const result = await this.authService.login(
+      dto,
+      extractCookie(request, DEVICE_COOKIE),
+    );
+    response.cookie(DEVICE_COOKIE, result.deviceToken, {
+      ...sessionCookieOptions(),
+      maxAge: DEVICE_TOKEN_DAYS * 24 * 60 * 60 * 1000,
+    });
     response.cookie(SESSION_COOKIE, result.token, sessionCookieOptions());
     return { user: result.user };
   }
 
   @Post('logout')
   @HttpCode(HttpStatus.OK)
-  logout(@Res({ passthrough: true }) response: Response) {
+  async logout(
+    @Req() request: { headers?: { cookie?: string } },
+    @Res({ passthrough: true }) response: Response,
+  ) {
     response.clearCookie(SESSION_COOKIE, clearedSessionCookieOptions());
+    await this.authService.revokeSessions(extractSessionCookie(request));
     return { ok: true };
   }
 

@@ -4,12 +4,12 @@ import {
   Delete,
   Get,
   Param,
-  ParseIntPipe,
   Patch,
   Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
+import { ParseIdPipe } from '../common/parse-id.pipe';
 import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { Roles, RolesGuard } from '../auth/roles.guard';
@@ -33,7 +33,7 @@ export class UsersController {
 
   @Patch(':id/role')
   updateRole(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseIdPipe) id: number,
     @Body() dto: UpdateUserRoleDto,
   ) {
     return this.usersService.updateRole(id, dto.role);
@@ -41,7 +41,7 @@ export class UsersController {
 
   @Patch(':id/status')
   updateStatus(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseIdPipe) id: number,
     @Req() request: { user: { userId: number } },
     @Body() dto: UpdateUserStatusDto,
   ) {
@@ -50,7 +50,7 @@ export class UsersController {
 
   @Delete(':id')
   remove(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseIdPipe) id: number,
     @Req() request: { user: { userId: number } },
   ) {
     return this.usersService.remove(id, request.user.userId);

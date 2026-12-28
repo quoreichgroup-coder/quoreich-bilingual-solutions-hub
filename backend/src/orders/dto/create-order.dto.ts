@@ -5,21 +5,27 @@ import {
   IsInt,
   IsNotEmpty,
   IsString,
+  Max,
   MaxLength,
   Min,
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
+import { MAX_ID } from '../../common/parse-id.pipe';
+
+export const MAX_UNITS_PER_PRODUCT = 20;
 
 class OrderItemDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(MAX_ID)
   productId: number;
 
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(MAX_UNITS_PER_PRODUCT)
   quantity: number;
 }
 

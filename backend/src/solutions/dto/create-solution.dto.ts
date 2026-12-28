@@ -12,6 +12,7 @@ import {
   Matches,
   MaxLength,
 } from 'class-validator';
+import { IsOmittable } from '../../common/is-omittable';
 
 export enum SolutionStatusDto {
   IDEA = 'IDEA',
@@ -149,74 +150,74 @@ export class CreateSolutionDto {
 }
 
 export class UpdateSolutionDto {
-  @IsOptional()
+  @IsOmittable()
   @IsString()
   @Matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
   @NotEquals('quoreich-eam')
   @MaxLength(100)
   slug?: string;
 
-  @IsOptional()
+  @IsOmittable()
   @IsString()
   @IsNotEmpty()
   @MaxLength(160)
   nameFr?: string;
 
-  @IsOptional()
+  @IsOmittable()
   @IsString()
   @IsNotEmpty()
   @MaxLength(160)
   nameEn?: string;
 
-  @IsOptional()
+  @IsOmittable()
   @IsString()
   @IsNotEmpty()
   @MaxLength(500)
   summaryFr?: string;
 
-  @IsOptional()
+  @IsOmittable()
   @IsString()
   @IsNotEmpty()
   @MaxLength(500)
   summaryEn?: string;
 
-  @IsOptional()
+  @IsOmittable()
   @IsString()
   @IsNotEmpty()
   @MaxLength(500)
   audienceFr?: string;
 
-  @IsOptional()
+  @IsOmittable()
   @IsString()
   @IsNotEmpty()
   @MaxLength(500)
   audienceEn?: string;
 
-  @IsOptional()
+  @IsOmittable()
   @IsString()
   @IsNotEmpty()
   @MaxLength(2000)
   problemFr?: string;
 
-  @IsOptional()
+  @IsOmittable()
   @IsString()
   @IsNotEmpty()
   @MaxLength(2000)
   problemEn?: string;
 
-  @IsOptional()
+  @IsOmittable()
   @IsString()
   @IsNotEmpty()
   @MaxLength(2000)
   valuePropFr?: string;
 
-  @IsOptional()
+  @IsOmittable()
   @IsString()
   @IsNotEmpty()
   @MaxLength(2000)
   valuePropEn?: string;
 
-  @IsOptional()
+  @IsOmittable()
   @IsArray()
   @ArrayMinSize(1)
   @ArrayMaxSize(12)
@@ -224,7 +225,7 @@ export class UpdateSolutionDto {
   @MaxLength(240, { each: true })
   featuresFr?: string[];
 
-  @IsOptional()
+  @IsOmittable()
   @IsArray()
   @ArrayMinSize(1)
   @ArrayMaxSize(12)
@@ -232,7 +233,7 @@ export class UpdateSolutionDto {
   @MaxLength(240, { each: true })
   featuresEn?: string[];
 
-  @IsOptional()
+  @IsOmittable()
   @IsArray()
   @ArrayMinSize(1)
   @ArrayMaxSize(12)
@@ -240,7 +241,7 @@ export class UpdateSolutionDto {
   @MaxLength(240, { each: true })
   benefitsFr?: string[];
 
-  @IsOptional()
+  @IsOmittable()
   @IsArray()
   @ArrayMinSize(1)
   @ArrayMaxSize(12)
@@ -248,11 +249,11 @@ export class UpdateSolutionDto {
   @MaxLength(240, { each: true })
   benefitsEn?: string[];
 
-  @IsOptional()
+  @IsOmittable()
   @IsEnum(SolutionStatusDto)
   status?: SolutionStatusDto;
 
-  @IsOptional()
+  @IsOmittable()
   @IsEnum(SolutionCtaDto)
   ctaType?: SolutionCtaDto;
 
@@ -281,11 +282,11 @@ export class UpdateSolutionDto {
   @MaxLength(300)
   seoDescriptionEn?: string | null;
 
-  @IsOptional()
+  @IsOmittable()
   @IsBoolean()
   featured?: boolean;
 
-  @IsOptional()
+  @IsOmittable()
   @IsBoolean()
   published?: boolean;
 }

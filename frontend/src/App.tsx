@@ -50,6 +50,13 @@ const localizeApiMessage = (message: string, language: "en" | "fr") => {
     "Invalid credentials": "Adresse e-mail ou mot de passe incorrect.",
     "An account with this email already exists": "Un compte existe déjà avec cette adresse e-mail.",
     "Account is unavailable": "Ce compte n’est pas disponible.",
+    "Too many login attempts": "Trop de tentatives. Réessayez dans quelques minutes.",
+    "ThrottlerException: Too Many Requests":
+      "Trop de tentatives. Patientez une minute avant de réessayer.",
+    "Too many pending orders":
+      "Vous avez déjà plusieurs commandes en attente. Attendez leur traitement avant d’en passer une autre.",
+    "Order quantity limit exceeded": "La quantité est limitée à 20 unités par article.",
+    "Order total is too large": "Le montant de la commande est trop élevé.",
     "Order not found": "Commande introuvable.",
     "Product not found": "Produit introuvable.",
     "You are not authorized": "Vous n’êtes pas autorisé à effectuer cette action.",
@@ -64,8 +71,9 @@ const localizeApiMessage = (message: string, language: "en" | "fr") => {
   }
   const validations: Record<string, string> = {
     "must be an email": "L’adresse e-mail n’est pas valide.",
-    "must be longer than or equal to 6 characters":
-      "Le mot de passe doit contenir au moins 6 caractères.",
+    "must be longer than or equal to 10 characters":
+      "Le mot de passe doit contenir au moins 10 caractères.",
+    "quantity must not be greater than 20": "La quantité est limitée à 20 unités par article.",
     "should not be empty": "Ce champ est obligatoire.",
     "must be a string": "La valeur saisie n’est pas valide.",
     "must be a number conforming to the specified constraints": "Le nombre saisi n’est pas valide.",
@@ -1214,7 +1222,7 @@ function App() {
                 label={t("Password", "Mot de passe")}
                 name="password"
                 type="password"
-                minLength={6}
+                minLength={authMode === "login" ? 6 : 10}
                 required
                 autoComplete={authMode === "login" ? "current-password" : "new-password"}
               />

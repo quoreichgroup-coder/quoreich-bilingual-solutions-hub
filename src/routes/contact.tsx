@@ -11,7 +11,10 @@ import { contactSchema, inquiryTypes, type InquiryType } from "@/lib/contact-sch
 import { useT } from "@/lib/i18n";
 import { pageLinks, pageMeta } from "@/lib/seo";
 
-const searchSchema = z.object({ type: z.enum(inquiryTypes).optional() });
+const searchSchema = z.object({
+  // An unknown type in a shared link falls back to the default inquiry.
+  type: z.enum(inquiryTypes).optional().catch(undefined),
+});
 
 export const Route = createFileRoute("/contact")({
   validateSearch: (search) => searchSchema.parse(search),

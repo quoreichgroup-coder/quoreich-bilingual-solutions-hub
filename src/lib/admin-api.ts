@@ -176,6 +176,9 @@ export function getAdminApiError(error: unknown): string {
     if (error.message === "Invalid credentials") {
       return "Adresse e-mail ou mot de passe incorrect.";
     }
+    if (error.status === 429) {
+      return "Trop de tentatives. Patientez quelques minutes avant de réessayer.";
+    }
     if (error.message === "Unauthorized") {
       return "Session non reconnue. Rechargez la page et reconnectez-vous.";
     }

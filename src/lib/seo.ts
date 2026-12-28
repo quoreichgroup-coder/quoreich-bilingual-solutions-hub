@@ -1,4 +1,4 @@
-const PUBLIC_ORIGIN = "https://quoreichgroup.bf";
+const PUBLIC_ORIGIN = "https://www.quoreichgroup.bf";
 
 /** Builds the per-route head metadata (title, description, Open Graph, Twitter). */
 export function pageMeta(title: string, description: string, path: string) {
@@ -22,6 +22,6 @@ export function pageMeta(title: string, description: string, path: string) {
 }
 
 export function pageLinks(path: string) {
-  const canonicalUrl = `https://quoreichgroup.bf${path === "/" ? "" : path}`;
+  const canonicalUrl = `${PUBLIC_ORIGIN}${path === "/" ? "" : path}`;
   return [{ rel: "canonical", href: canonicalUrl }];
 }

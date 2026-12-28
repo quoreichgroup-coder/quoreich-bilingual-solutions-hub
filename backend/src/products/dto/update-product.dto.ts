@@ -39,6 +39,13 @@ export class UpdateProductDto {
   @Type(() => Number)
   @IsInt()
   @IsOmittable()
+  @Min(1)
+  @Max(99999999)
+  priceXof?: number;
+
+  @Type(() => Number)
+  @IsInt()
+  @IsOmittable()
   @Min(0)
   @Max(1000000)
   stock?: number;

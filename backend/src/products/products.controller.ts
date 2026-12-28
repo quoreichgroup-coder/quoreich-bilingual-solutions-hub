@@ -167,11 +167,12 @@ export class ProductsController {
       properties: {
         name: { type: 'string' },
         description: { type: 'string' },
-        price: { type: 'number' },
+        price: { type: 'number', description: 'US dollars' },
+        priceXof: { type: 'integer', description: 'CFA francs' },
         stock: { type: 'integer' },
         files: { type: 'array', items: { type: 'string', format: 'binary' } },
       },
-      required: ['name', 'price', 'stock'],
+      required: ['name', 'price', 'priceXof', 'stock'],
     },
   })
   async create(

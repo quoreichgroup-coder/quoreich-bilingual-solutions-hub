@@ -15,6 +15,7 @@ test("UAT: admin sells a product, customer orders it, admin ships it", async ({
     .click();
   await page.locator("#product-name").fill(name);
   await page.locator("#product-price").fill("25.50");
+  await page.locator("#product-price-xof").fill("15000");
   await page.locator("#product-stock").fill("3");
   await page.locator('button[form="product-form"]').click();
   await expect(page.getByText("Produit créé.")).toBeVisible();
@@ -59,6 +60,7 @@ test("UAT: admin sells a product, customer orders it, admin ships it", async ({
   await row.getByRole("combobox").click();
   await page.getByRole("option", { name: "Expédiée" }).click();
   await expect(row.getByRole("combobox")).toContainText("Expédiée");
+  await expect(row).toContainText(/15\s000\s*F\s?CFA/);
 
   expect(problems.filter((p) => !p.includes("401"))).toEqual([]);
   expect(shopProblems.filter((p) => !p.includes("401"))).toEqual([]);

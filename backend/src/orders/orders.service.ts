@@ -4,6 +4,7 @@ import {
   NotFoundException,
   ConflictException,
 } from '@nestjs/common';
+import { Currency } from '@prisma/client';
 import { PrismaService } from '../prisma.service';
 import { CreateOrderDto, MAX_UNITS_PER_PRODUCT } from './dto/create-order.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
@@ -30,6 +31,7 @@ export class OrdersService {
       throw new BadRequestException('Order quantity limit exceeded');
     }
 
+    const currency = dto.currency ?? Currency.USD;
     return this.prisma.$transaction(async (transaction) => {
       const pendingOrders = await transaction.order.count({
         where: { userId, status: 'PENDING' },
@@ -50,12 +52,19 @@ export class OrdersService {
               `Insufficient stock for ${product.name}`,
             );
           }
-          return { product, quantity };
+          const price =
+            currency === Currency.XOF ? product.priceXof : product.price;
+          if (price === null) {
+            throw new ConflictException(
+              `No ${currency} price for ${product.name}`,
+            );
+          }
+          return { product, quantity, price };
         }),
       );
       const totalCents = items.reduce(
         (sum, item) =>
-          sum + Math.round(Number(item.product.price) * 100) * item.quantity,
+          sum + Math.round(Number(item.price) * 100) * item.quantity,
         0,
       );
       if (totalCents > MAX_TOTAL_CENTS) {
@@ -78,6 +87,7 @@ export class OrdersService {
         data: {
           userId,
           total: (totalCents / 100).toFixed(2),
+          currency,
           paymentMethod: 'COD',
           status: 'PENDING',
           shippingName: dto.shippingName,
@@ -86,10 +96,10 @@ export class OrdersService {
           city: dto.city,
           postalCode: dto.postalCode,
           items: {
-            create: items.map(({ product, quantity }) => ({
+            create: items.map(({ product, quantity, price }) => ({
               productId: product.id,
               quantity,
-              price: product.price,
+              price,
             })),
           },
         },

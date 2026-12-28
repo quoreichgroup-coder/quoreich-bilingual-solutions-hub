@@ -9,7 +9,13 @@ import { CreateOrderDto } from './dto/create-order.dto';
 import { MAX_PENDING_ORDERS, OrdersService } from './orders.service';
 
 describe('OrdersService', () => {
-  const product = { id: 7, name: 'Stoneware cup', price: '12.50', stock: 5 };
+  const product = {
+    id: 7,
+    name: 'Stoneware cup',
+    price: '12.50',
+    priceXof: 7500,
+    stock: 5,
+  };
   const orderCreate = vi.fn();
   const orderCount = vi.fn().mockResolvedValue(0);
   const orderUpdate = vi.fn();
@@ -71,6 +77,7 @@ describe('OrdersService', () => {
         data: expect.objectContaining({
           userId: 41,
           total: '25.00',
+          currency: 'USD',
           paymentMethod: 'COD',
           status: 'PENDING',
           shippingName: 'Customer',
@@ -81,6 +88,29 @@ describe('OrdersService', () => {
 
   const checkout = (quantity: number) =>
     ({ items: [{ productId: 7, quantity }] }) as CreateOrderDto;
+
+  it('charges the CFA price when the customer orders in CFA', async () => {
+    orderCreate.mockResolvedValue({ id: 25 });
+    updateMany.mockResolvedValue({ count: 1 });
+
+    await service.create(41, { ...checkout(2), currency: 'XOF' });
+
+    const { data } = orderCreate.mock.calls[0][0];
+    expect(data).toMatchObject({ total: '15000.00', currency: 'XOF' });
+    expect(data.items.create[0].price).toBe(7500);
+  });
+
+  it('refuses a CFA order for a product without a CFA price', async () => {
+    transaction.product.findUnique.mockResolvedValueOnce({
+      ...product,
+      priceXof: null,
+    });
+
+    await expect(
+      service.create(41, { ...checkout(1), currency: 'XOF' }),
+    ).rejects.toThrow('No XOF price for Stoneware cup');
+    expect(updateMany).not.toHaveBeenCalled();
+  });
 
   it('refuses a new order when the customer has too many pending', async () => {
     orderCount.mockResolvedValueOnce(MAX_PENDING_ORDERS);

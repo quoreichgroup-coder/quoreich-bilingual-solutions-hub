@@ -39,6 +39,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { adminRequest, getAdminApiError } from "@/lib/admin-api";
+import { formatMoney, type Currency } from "@/lib/money";
 
 export const Route = createFileRoute("/admin/orders")({
   component: AdminOrdersPage,
@@ -48,6 +49,7 @@ type Order = {
   id: number;
   userId: number;
   total: number | string;
+  currency: Currency;
   status: "PENDING" | "PAID" | "CANCELLED" | "SHIPPED";
   paymentMethod?: string;
   createdAt: string;
@@ -66,9 +68,6 @@ const statuses: { value: Order["status"]; label: string }[] = [
   { value: "SHIPPED", label: "Expédiée" },
   { value: "CANCELLED", label: "Annulée" },
 ];
-
-const currency = (amount: number | string) =>
-  new Intl.NumberFormat("fr-FR", { style: "currency", currency: "USD" }).format(Number(amount));
 
 function AdminOrdersPage() {
   useAdminSession();
@@ -261,7 +260,9 @@ function AdminOrdersPage() {
                         new Date(order.createdAt),
                       )}
                     </TableCell>
-                    <TableCell className="font-medium">{currency(order.total)}</TableCell>
+                    <TableCell className="font-medium">
+                      {formatMoney(order.total, order.currency)}
+                    </TableCell>
                     <TableCell>
                       <div className="grid gap-2">
                         <Badge
@@ -369,17 +370,17 @@ function AdminOrdersPage() {
                       <div className="min-w-0">
                         <p className="truncate font-medium">{item.product.name}</p>
                         <p className="text-xs text-muted-foreground">
-                          {item.quantity} × {currency(item.price)}
+                          {item.quantity} × {formatMoney(item.price, selectedOrder.currency)}
                         </p>
                       </div>
                       <p className="shrink-0 font-medium">
-                        {currency(Number(item.price) * item.quantity)}
+                        {formatMoney(Number(item.price) * item.quantity, selectedOrder.currency)}
                       </p>
                     </div>
                   ))}
                   <div className="flex items-center justify-between bg-muted/40 p-3 font-semibold">
                     <span>Total</span>
-                    <span>{currency(selectedOrder.total)}</span>
+                    <span>{formatMoney(selectedOrder.total, selectedOrder.currency)}</span>
                   </div>
                 </div>
               </div>

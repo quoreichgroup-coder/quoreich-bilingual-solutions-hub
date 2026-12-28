@@ -35,6 +35,12 @@ export class CreateProductDto {
 
   @Type(() => Number)
   @IsInt()
+  @Min(1)
+  @Max(99999999)
+  priceXof: number;
+
+  @Type(() => Number)
+  @IsInt()
   @Min(0)
   @Max(1000000)
   stock: number;

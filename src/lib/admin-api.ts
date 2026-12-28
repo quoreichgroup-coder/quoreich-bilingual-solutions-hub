@@ -179,6 +179,12 @@ export function getAdminApiError(error: unknown): string {
     if (error.status === 429) {
       return "Trop de tentatives. Patientez quelques minutes avant de réessayer.";
     }
+    if (error.message === "The super administrator account is protected") {
+      return "Le compte super administrateur est protégé.";
+    }
+    if (error.message === "Only the super administrator can manage administrators") {
+      return "Seul le super administrateur peut gérer les administrateurs.";
+    }
     if (error.message === "Unauthorized") {
       return "Session non reconnue. Rechargez la page et reconnectez-vous.";
     }

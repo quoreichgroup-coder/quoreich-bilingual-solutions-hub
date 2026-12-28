@@ -16,7 +16,7 @@ import { UserThrottlerGuard } from './user-throttler.guard';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
-import { RolesGuard, Roles } from '../auth/roles.guard';
+import { isAdmin, RolesGuard, Roles } from '../auth/roles.guard';
 import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 
 @ApiTags('orders')
@@ -32,7 +32,7 @@ export class OrdersController {
   ) {
     return this.ordersService.findAll(
       request.user.userId,
-      request.user.role === 'ADMIN',
+      isAdmin(request.user.role),
     );
   }
 
@@ -45,7 +45,7 @@ export class OrdersController {
     return this.ordersService.findOne(
       id,
       request.user.userId,
-      request.user.role === 'ADMIN',
+      isAdmin(request.user.role),
     );
   }
 

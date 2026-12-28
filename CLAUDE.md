@@ -30,7 +30,7 @@ VITE_API_URL=https://api.ci.invalid/api/v1 npm run build   # production build re
 npx prisma migrate deploy && npx prisma generate            # generate is needed before build/test on a fresh install
 npm run start:dev                                           # Swagger at /api/v1/docs (non-production)
 npm run lint && npm test && npm run build
-node prisma/create-admin.mjs <email> [password]             # create or promote an admin; resets the password if the user exists
+node prisma/create-admin.mjs <email> [password] [--super]   # create or promote an admin; resets the password if the user exists
 
 # Storefront (from frontend/)
 npm run dev -- --host 127.0.0.1 --port 5174
@@ -67,6 +67,7 @@ E2E_ADMIN_EMAIL=... E2E_ADMIN_PASSWORD=... npx playwright test -g "UAT contact" 
 
 - `backend/src/main.ts` rejects any POST/PUT/PATCH/DELETE that lacks `X-Requested-With: XMLHttpRequest` or comes from an origin outside `FRONTEND_ORIGIN`. Every new client call that mutates must send that header.
 - Sessions are a JWT in the httpOnly `quoreich_session` cookie, so authenticated requests need credentials included. `JwtStrategy` reloads the user on every request, so role changes and suspensions apply immediately. Tokens carry `User.tokenVersion`; logout increments it, which signs the account out on every device.
+- `SUPER_ADMIN` passes every `@Roles('ADMIN')` check and is the only role that manages administrators. It is granted only by `create-admin.mjs --super`; the API and a database trigger (`protect_super_admin`) refuse to delete, demote or suspend it.
 - Login is limited per IP and per account (`src/auth/login-attempts.ts`, in memory). The `quoreich_device` cookie gives a browser that already signed in its own counter, so strangers cannot lock the owner out.
 - Admin endpoints use `@UseGuards(JwtAuthGuard, RolesGuard)` with `@Roles('ADMIN')`. The `/admin` UI check in `AdminShell` is only client-side; the API is the enforcement point. Public registration always creates a `CLIENT`.
 - `ThrottlerModule` is configured globally but there is no global guard: rate limiting applies only where `ThrottlerGuard` is added.

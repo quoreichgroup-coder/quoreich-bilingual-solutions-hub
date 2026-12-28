@@ -15,7 +15,7 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
-import { AdminContext, type AdminIdentity } from "@/components/admin/admin-context";
+import { isAdminRole, AdminContext, type AdminIdentity } from "@/components/admin/admin-context";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -70,7 +70,7 @@ export function AdminShell() {
     adminRequest<AdminIdentity>("/auth/me")
       .then((identity) => {
         if (!active) return;
-        if (identity.role !== "ADMIN") {
+        if (!isAdminRole(identity.role)) {
           setAccessDenied(true);
           return;
         }
@@ -167,7 +167,7 @@ function AdminLogin({
         },
       });
       const identity = await adminRequest<AdminIdentity>("/auth/me");
-      if (identity.role !== "ADMIN") {
+      if (!isAdminRole(identity.role)) {
         setError("Ce compte n’a pas les droits administrateur.");
         return;
       }

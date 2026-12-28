@@ -3,7 +3,7 @@ import axios from "axios";
 import "./styles.css";
 
 type Currency = "XOF" | "USD";
-type User = { id: number; email: string; role: "ADMIN" | "CLIENT" };
+type User = { id: number; email: string; role: "SUPER_ADMIN" | "ADMIN" | "CLIENT" };
 type Product = {
   id: number;
   name: string;

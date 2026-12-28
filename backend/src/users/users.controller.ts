@@ -16,7 +16,7 @@ import { Roles, RolesGuard } from '../auth/roles.guard';
 import { ListUsersDto } from './dto/list-users.dto';
 import { UpdateUserRoleDto } from './dto/update-user-role.dto';
 import { UpdateUserStatusDto } from './dto/update-user-status.dto';
-import { UsersService } from './users.service';
+import { UsersService, type Actor } from './users.service';
 
 @ApiTags('admin users')
 @ApiCookieAuth('session')
@@ -34,25 +34,26 @@ export class UsersController {
   @Patch(':id/role')
   updateRole(
     @Param('id', ParseIdPipe) id: number,
+    @Req() request: { user: Actor },
     @Body() dto: UpdateUserRoleDto,
   ) {
-    return this.usersService.updateRole(id, dto.role);
+    return this.usersService.updateRole(id, request.user, dto.role);
   }
 
   @Patch(':id/status')
   updateStatus(
     @Param('id', ParseIdPipe) id: number,
-    @Req() request: { user: { userId: number } },
+    @Req() request: { user: Actor },
     @Body() dto: UpdateUserStatusDto,
   ) {
-    return this.usersService.updateStatus(id, request.user.userId, dto.active);
+    return this.usersService.updateStatus(id, request.user, dto.active);
   }
 
   @Delete(':id')
   remove(
     @Param('id', ParseIdPipe) id: number,
-    @Req() request: { user: { userId: number } },
+    @Req() request: { user: Actor },
   ) {
-    return this.usersService.remove(id, request.user.userId);
+    return this.usersService.remove(id, request.user);
   }
 }

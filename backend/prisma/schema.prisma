@@ -157,6 +157,8 @@ model Training {
 enum Role {
   ADMIN
   CLIENT
+  /// Created only by prisma/create-admin.mjs --super; protected by a database trigger
+  SUPER_ADMIN
 }
 
 enum OrderStatus {

@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -8,6 +9,9 @@ import { randomUUID, randomBytes } from 'node:crypto';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma.service';
 import { ListUsersDto } from './dto/list-users.dto';
+
+/** The signed-in administrator who performs the action. */
+export type Actor = { userId: number; role: Role };
 
 @Injectable()
 export class UsersService {
@@ -53,8 +57,9 @@ export class UsersService {
     };
   }
 
-  async updateRole(userId: number, role: Role) {
-    const target = await this.findUser(userId);
+  async updateRole(userId: number, actor: Actor, role: Role) {
+    const target = await this.findManageableUser(userId, actor);
+    if (role !== Role.CLIENT) this.ensureSuperAdmin(actor);
     if (!target.active) {
       throw new ConflictException(
         'Reactivate this account before changing its role',
@@ -73,9 +78,9 @@ export class UsersService {
     return user;
   }
 
-  async updateStatus(userId: number, actorId: number, active: boolean) {
-    const target = await this.findUser(userId);
-    if (!active && userId === actorId) {
+  async updateStatus(userId: number, actor: Actor, active: boolean) {
+    const target = await this.findManageableUser(userId, actor);
+    if (!active && userId === actor.userId) {
       throw new ConflictException('You cannot suspend your own account');
     }
 
@@ -90,9 +95,9 @@ export class UsersService {
     });
   }
 
-  async remove(userId: number, actorId: number) {
-    const target = await this.findUser(userId);
-    if (userId === actorId) {
+  async remove(userId: number, actor: Actor) {
+    const target = await this.findManageableUser(userId, actor);
+    if (userId === actor.userId) {
       throw new ConflictException('You cannot delete your own account');
     }
     if (target.role === Role.ADMIN && target.active) {
@@ -135,19 +140,36 @@ export class UsersService {
     return { outcome: 'anonymized' as const, active: false };
   }
 
-  private async findUser(userId: number) {
+  /**
+   * Super administrators are untouchable, and only they manage administrators.
+   */
+  private async findManageableUser(userId: number, actor: Actor) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       select: { id: true, role: true, active: true },
     });
     if (!user) throw new NotFoundException('User not found');
+    if (user.role === Role.SUPER_ADMIN) {
+      throw new ForbiddenException(
+        'The super administrator account is protected',
+      );
+    }
+    if (user.role === Role.ADMIN) this.ensureSuperAdmin(actor);
     return user;
+  }
+
+  private ensureSuperAdmin(actor: Actor) {
+    if (actor.role !== Role.SUPER_ADMIN) {
+      throw new ForbiddenException(
+        'Only the super administrator can manage administrators',
+      );
+    }
   }
 
   private async ensureAnotherActiveAdmin(excludedUserId: number) {
     const otherAdmins = await this.prisma.user.count({
       where: {
-        role: Role.ADMIN,
+        role: { in: [Role.ADMIN, Role.SUPER_ADMIN] },
         active: true,
         id: { not: excludedUserId },
       },

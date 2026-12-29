@@ -5,10 +5,13 @@ import {
   ArrowLeft,
   Boxes,
   GraduationCap,
+  Handshake,
+  IdCard,
   LayoutDashboard,
   LogOut,
   Mail,
   PackageSearch,
+  Settings,
   ShieldCheck,
   ShoppingBag,
   Lightbulb,
@@ -260,7 +263,10 @@ function AdminWorkspace({ user, logout }: { user: AdminIdentity; logout: () => v
       | "/admin/users"
       | "/admin/solutions"
       | "/admin/trainings"
-      | "/admin/contact";
+      | "/admin/contact"
+      | "/admin/team"
+      | "/admin/clients"
+      | "/admin/settings";
     label: string;
     icon: LucideIcon;
     exact?: boolean;
@@ -271,7 +277,10 @@ function AdminWorkspace({ user, logout }: { user: AdminIdentity; logout: () => v
     { to: "/admin/trainings", label: "Formations", icon: GraduationCap },
     { to: "/admin/orders", label: "Commandes", icon: ShoppingBag },
     { to: "/admin/contact", label: "Demandes de contact", icon: Mail },
+    { to: "/admin/team", label: "Équipe", icon: IdCard },
+    { to: "/admin/clients", label: "Clients", icon: Handshake },
     { to: "/admin/users", label: "Utilisateurs", icon: Users },
+    { to: "/admin/settings", label: "Réglages du site", icon: Settings },
   ];
 
   return (

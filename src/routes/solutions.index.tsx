@@ -5,9 +5,10 @@ import { FinalCta, PageHero, Section } from "@/components/site/sections";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { eamStatus, expertise, productStatusLabel, ui } from "@/content/site";
+import { expertise, ui } from "@/content/site";
 import { useLang, useT } from "@/lib/i18n";
 import { pageLinks, pageMeta } from "@/lib/seo";
+import { useSiteContent } from "@/lib/site-content";
 import { fetchPublishedSolutions, solutionStatusLabel } from "@/lib/solutions";
 
 export const Route = createFileRoute("/solutions/")({
@@ -35,6 +36,7 @@ export const Route = createFileRoute("/solutions/")({
 function SolutionsPage() {
   const t = useT();
   const lang = useLang();
+  const { settings } = useSiteContent();
   const { solutions, error } = Route.useLoaderData();
   return (
     <>
@@ -53,7 +55,7 @@ function SolutionsPage() {
         <div className="rounded-2xl border bg-card p-8 shadow-card md:p-12">
           <div className="flex flex-wrap items-center gap-3">
             <p className="eyebrow">{t({ fr: "Produit", en: "Product" })}</p>
-            <Badge variant="secondary">{t(productStatusLabel[eamStatus])}</Badge>
+            <Badge variant="secondary">{solutionStatusLabel(settings.eamStatus, lang)}</Badge>
           </div>
           <h2 className="mt-3 font-display text-3xl font-semibold md:text-4xl">QUOREICH EAM</h2>
           <p className="mt-4 max-w-2xl text-muted-foreground">

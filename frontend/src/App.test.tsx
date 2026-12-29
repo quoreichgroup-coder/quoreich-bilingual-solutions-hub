@@ -54,12 +54,22 @@ beforeEach(() => {
         response: { status: 401 },
       });
     }
+    if (path === "/site-content") {
+      return Promise.resolve({
+        data: {
+          settings: { email: "hello@example.com", phones: ["+226 70 00 00 01"], whatsapp: null },
+        },
+      });
+    }
     if (path === "/orders") return Promise.resolve({ data: [] });
     throw new Error(`Unexpected GET ${path}`);
   });
   api.post.mockImplementation((path: string) => {
     if (path === "/auth/login" || path === "/auth/register") {
       return Promise.resolve({ data: { user: customer } });
+    }
+    if (path === "/auth/forgot-password" || path === "/auth/reset-password") {
+      return Promise.resolve({ data: { ok: true } });
     }
     if (path === "/auth/logout") return Promise.resolve({ data: { ok: true } });
     throw new Error(`Unexpected POST ${path}`);
@@ -145,6 +155,41 @@ describe("marketplace storefront", () => {
     expect(
       within(dialog).getByText("Sign in or create an account to continue."),
     ).toBeInTheDocument();
+  });
+
+  it("shows the contact details set in the back office", async () => {
+    render(<App />);
+    expect(await screen.findByRole("link", { name: "+226 70 00 00 01" })).toHaveAttribute(
+      "href",
+      "tel:+22670000001",
+    );
+  });
+
+  it("asks for a reset link, then sets a new password from it", async () => {
+    render(<App />);
+    fireEvent.click((await screen.findAllByRole("button", { name: "Sign in" }))[0]);
+    fireEvent.click(screen.getByRole("button", { name: "Forgot your password?" }));
+    fireEvent.change(screen.getByLabelText("Email address"), {
+      target: { value: customer.email },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Send the link/ }));
+    expect(await screen.findByText(/reset link is on its way/)).toBeInTheDocument();
+    expect(api.post).toHaveBeenCalledWith("/auth/forgot-password", {
+      email: customer.email,
+      language: "en",
+    });
+
+    window.location.hash = "#reset=token-from-email";
+    fireEvent.change(await screen.findByLabelText("New password"), {
+      target: { value: "a brand new password" },
+    });
+    expect(window.location.hash).toBe("");
+    fireEvent.click(screen.getByRole("button", { name: /Change password/ }));
+    expect(await screen.findByText(/Password changed/)).toBeInTheDocument();
+    expect(api.post).toHaveBeenCalledWith("/auth/reset-password", {
+      token: "token-from-email",
+      password: "a brand new password",
+    });
   });
 
   it("logs in without persisting an access token in browser storage", async () => {

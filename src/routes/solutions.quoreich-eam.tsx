@@ -3,8 +3,10 @@ import { AlertTriangle, Check } from "lucide-react";
 import { FinalCta, Section, SectionHeading } from "@/components/site/sections";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { eamChallenges, eamModules, eamStatus, productStatusLabel, ui } from "@/content/site";
-import { useT } from "@/lib/i18n";
+import { eamChallenges, eamModules, ui } from "@/content/site";
+import { useLang, useT } from "@/lib/i18n";
+import { useSiteContent } from "@/lib/site-content";
+import { solutionStatusLabel } from "@/lib/solutions";
 import { pageLinks, pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/solutions/quoreich-eam")({
@@ -21,6 +23,8 @@ export const Route = createFileRoute("/solutions/quoreich-eam")({
 
 function EamPage() {
   const t = useT();
+  const lang = useLang();
+  const { settings } = useSiteContent();
   const workflow = [
     { fr: "Avis de maintenance", en: "Notification" },
     { fr: "Ordre de travail", en: "Work order" },
@@ -36,7 +40,7 @@ function EamPage() {
           <div className="flex items-center gap-3">
             <p className="eyebrow text-brand-orange">{t({ fr: "Solution", en: "Solution" })}</p>
             <Badge variant="outline" className="border-ink-border text-ink-foreground">
-              {t(ui.status)} : {t(productStatusLabel[eamStatus])}
+              {t(ui.status)} : {solutionStatusLabel(settings.eamStatus, lang)}
             </Badge>
           </div>
           <h1 className="mt-5 font-display text-5xl font-semibold text-ink-foreground md:text-7xl">

@@ -1,13 +1,12 @@
 import { Injectable, Logger } from '@nestjs/common';
 import type { Currency, Order, OrderItem, Product } from '@prisma/client';
+import { SiteContentService } from '../site-content/site-content.service';
 import { MailerService } from '../mail/mailer.service';
 
 type OrderWithItems = Order & {
   items: (OrderItem & { product: Pick<Product, 'name'> })[];
 };
 type Language = 'fr' | 'en';
-
-const PHONES = '+226 78 70 43 13 / +226 64 97 09 92';
 
 const formatMoney = (amount: number, currency: Currency, language: Language) =>
   new Intl.NumberFormat(language === 'fr' ? 'fr-FR' : 'en-US', {
@@ -19,7 +18,10 @@ const formatMoney = (amount: number, currency: Currency, language: Language) =>
 export class OrderMailerService {
   private readonly logger = new Logger(OrderMailerService.name);
 
-  constructor(private readonly mailer: MailerService) {}
+  constructor(
+    private readonly mailer: MailerService,
+    private readonly siteContent: SiteContentService,
+  ) {}
 
   /** Never rejects: a mail failure is logged and the order stays valid. */
   async notify(
@@ -53,7 +55,7 @@ export class OrderMailerService {
         `Client : ${order.shippingName}`,
         `E-mail : ${customerEmail}`,
         `Téléphone : ${order.phone}`,
-        `Adresse : ${order.address}, ${order.postalCode} ${order.city}`,
+        `Adresse : ${[order.address, order.postalCode, order.city].filter(Boolean).join(', ')}`,
         '',
         'Paiement à la livraison. À traiter dans Admin > Commandes.',
       ].join('\n'),
@@ -70,6 +72,8 @@ export class OrderMailerService {
     language: Language,
   ) {
     const fr = language === 'fr';
+    const { phones } = await this.siteContent.getSettings();
+    const call = phones.join(' / ');
     await this.mailer.send({
       to: customerEmail,
       subject: fr
@@ -86,8 +90,8 @@ export class OrderMailerService {
           ? 'Vous paierez en espèces à la livraison.'
           : 'You will pay in cash on delivery.',
         fr
-          ? `Une question ? Répondez à cet e-mail ou appelez le ${PHONES}.`
-          : `Any question? Reply to this email or call ${PHONES}.`,
+          ? `Une question ? Répondez à cet e-mail${call && ` ou appelez le ${call}`}.`
+          : `Any question? Reply to this email${call && ` or call ${call}`}.`,
         '',
         'QUOREICH GROUP',
       ].join('\n'),

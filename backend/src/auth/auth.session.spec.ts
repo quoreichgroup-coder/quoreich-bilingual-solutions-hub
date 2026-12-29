@@ -5,6 +5,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { Test } from '@nestjs/testing';
 import { PassportModule } from '@nestjs/passport';
 import { PrismaService } from '../prisma.service';
+import { PasswordResetService } from './password-reset.service';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
@@ -26,6 +27,7 @@ describe('JWT cookie session', () => {
       ],
       controllers: [AuthController],
       providers: [
+        { provide: PasswordResetService, useValue: {} },
         JwtAuthGuard,
         JwtStrategy,
         {

@@ -6,11 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { companyEmail, companyPhones } from "@/lib/company";
 import { submitContactInquiry } from "@/lib/contact-api";
 import { contactSchema, inquiryTypes, type InquiryType } from "@/lib/contact-schema";
 import { useT } from "@/lib/i18n";
 import { pageLinks, pageMeta } from "@/lib/seo";
+import { phoneHref, useSiteContent } from "@/lib/site-content";
 
 const searchSchema = z.object({
   // An unknown type in a shared link falls back to the default inquiry.
@@ -70,6 +70,7 @@ const fieldErrorCopy: Record<string, { fr: string; en: string }> = {
 
 function ContactPage() {
   const t = useT();
+  const { settings } = useSiteContent();
   const { type } = Route.useSearch();
   const [inquiryType, setInquiryType] = useState<InquiryType>(type ?? "general");
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<string, boolean>>>({});
@@ -136,16 +137,16 @@ function ContactPage() {
       />
       <Section>
         <address className="mx-auto mb-8 flex max-w-3xl flex-wrap gap-x-8 gap-y-3 text-sm not-italic">
-          <a href={`mailto:${companyEmail}`} className="font-medium underline underline-offset-4">
-            {companyEmail}
+          <a href={`mailto:${settings.email}`} className="font-medium underline underline-offset-4">
+            {settings.email}
           </a>
-          {companyPhones.map((phone) => (
+          {settings.phones.map((phone) => (
             <a
-              key={phone.href}
-              href={phone.href}
+              key={phone}
+              href={phoneHref(phone)}
               className="font-medium underline underline-offset-4"
             >
-              {phone.label}
+              {phone}
             </a>
           ))}
         </address>

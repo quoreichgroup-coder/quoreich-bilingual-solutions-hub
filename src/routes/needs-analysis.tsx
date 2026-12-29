@@ -10,6 +10,7 @@ import { analyzeMaintenanceNeeds } from "@/lib/needs-analysis.functions";
 import type { NeedsAnalysisError, NeedsAnalysisResult } from "@/lib/ai/needs-analysis.server";
 import { useLang, useT } from "@/lib/i18n";
 import { pageLinks, pageMeta } from "@/lib/seo";
+import { useSiteContent } from "@/lib/site-content";
 
 export const Route = createFileRoute("/needs-analysis")({
   head: () => ({
@@ -20,7 +21,7 @@ export const Route = createFileRoute("/needs-analysis")({
     ),
     links: pageLinks("/needs-analysis"),
   }),
-  component: NeedsAnalysisPage,
+  component: NeedsAnalysisRoute,
 });
 
 type AnalysisState =
@@ -55,6 +56,29 @@ const errorCopy: Record<NeedsAnalysisError | "invalid", { fr: string; en: string
     en: "The analysis did not complete. Please try again or add more detail.",
   },
 };
+
+function NeedsAnalysisRoute() {
+  const t = useT();
+  const { needsAnalysisEnabled } = useSiteContent().settings;
+  if (needsAnalysisEnabled) return <NeedsAnalysisPage />;
+  return (
+    <>
+      <PageHero
+        eyebrow={t({ fr: "Analyse des besoins", en: "Needs analysis" })}
+        title={t({ fr: "Bientôt disponible", en: "Coming soon" })}
+        text={t({
+          fr: "Cet outil n'est pas encore ouvert. Décrivez-nous votre besoin, nous vous répondrons directement.",
+          en: "This tool is not open yet. Tell us what you need and we will reply directly.",
+        })}
+      />
+      <Section>
+        <Button asChild size="lg">
+          <Link to="/contact">{t({ fr: "Nous contacter", en: "Contact us" })}</Link>
+        </Button>
+      </Section>
+    </>
+  );
+}
 
 function NeedsAnalysisPage() {
   const t = useT();

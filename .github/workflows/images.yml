@@ -1,0 +1,42 @@
+name: Deployment images
+
+# The VPS has too little memory to build these; it downloads the artifacts.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - name: api
+            context: backend
+          - name: storefront
+            context: frontend
+          - name: site
+            context: .
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build image
+        run: |
+          docker build \
+            --build-arg VITE_API_URL=https://shop.quoreichgroup.bf/api/v1 \
+            -t "quoreich-${{ matrix.name }}:${{ github.sha }}" \
+            "${{ matrix.context }}"
+          docker save "quoreich-${{ matrix.name }}:${{ github.sha }}" | gzip > image.tar.gz
+
+      - name: Upload image
+        uses: actions/upload-artifact@v4
+        with:
+          name: quoreich-${{ matrix.name }}
+          path: image.tar.gz
+          retention-days: 5
+          compression-level: 0

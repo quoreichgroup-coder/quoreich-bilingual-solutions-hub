@@ -1,0 +1,23 @@
+# Same routing as production, on test hosts with a local certificate.
+{
+	local_certs
+	auto_https disable_redirects
+}
+
+www.quoreich.test {
+	reverse_proxy 127.0.0.1:3000
+}
+
+shop.quoreich.test {
+	handle /api/* {
+		reverse_proxy 127.0.0.1:3900 {
+			# One address per request: the suite would hit the per-IP limits.
+			header_up X-Forwarded-For {http.request.uuid}
+		}
+	}
+	handle {
+		root * /srv/shop
+		try_files {path} /index.html
+		file_server
+	}
+}

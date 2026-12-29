@@ -10,23 +10,17 @@ import {
   Sparkles,
 } from "lucide-react";
 import heroImage from "@/assets/hero-maintenance.jpg";
+import { ClientsSection } from "@/components/site/clients-section";
 import { CursorFollower } from "@/components/site/cursor-follower";
 import { ExpertiseIcon } from "@/components/site/expertise-icon";
 import { FinalCta, Section, SectionHeading } from "@/components/site/sections";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  approach,
-  eamModules,
-  eamStatus,
-  expertise,
-  industries,
-  principles,
-  productStatusLabel,
-  ui,
-} from "@/content/site";
+import { approach, eamModules, expertise, industries, principles, ui } from "@/content/site";
 import { useLang, useT } from "@/lib/i18n";
 import { pageLinks, pageMeta } from "@/lib/seo";
+import { useSiteContent } from "@/lib/site-content";
+import { solutionStatusLabel } from "@/lib/solutions";
 import {
   fetchPublishedTrainings,
   trainingFormatLabel,
@@ -58,6 +52,7 @@ function HomePage() {
   const { featuredTrainings } = Route.useLoaderData();
   const lang = useLang();
   const t = useT();
+  const { settings } = useSiteContent();
   const heroRef = useRef<HTMLElement>(null);
 
   return (
@@ -136,7 +131,7 @@ function HomePage() {
                   QUOREICH EAM
                 </span>
                 <Badge variant="secondary" className="text-[11px]">
-                  {t(productStatusLabel[eamStatus])}
+                  {solutionStatusLabel(settings.eamStatus, lang)}
                 </Badge>
               </div>
               <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
@@ -220,7 +215,7 @@ function HomePage() {
                 {t({ fr: "Produit phare", en: "Featured product" })}
               </p>
               <Badge variant="outline" className="border-ink-border text-ink-foreground">
-                {t(productStatusLabel[eamStatus])}
+                {solutionStatusLabel(settings.eamStatus, lang)}
               </Badge>
             </div>
             <h2 className="mt-4 font-display text-4xl font-semibold text-ink-foreground md:text-5xl">
@@ -403,6 +398,7 @@ function HomePage() {
         </div>
       </Section>
 
+      <ClientsSection />
       <FinalCta />
     </>
   );

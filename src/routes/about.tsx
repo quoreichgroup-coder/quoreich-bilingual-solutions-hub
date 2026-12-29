@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { FinalCta, PageHero, Section, SectionHeading } from "@/components/site/sections";
+import { TeamSection } from "@/components/site/team-section";
 import { values } from "@/content/site";
 import { useT } from "@/lib/i18n";
 import { pageLinks, pageMeta } from "@/lib/seo";
@@ -77,6 +78,7 @@ function AboutPage() {
           })}
         />
       </Section>
+      <TeamSection />
       <FinalCta />
     </>
   );

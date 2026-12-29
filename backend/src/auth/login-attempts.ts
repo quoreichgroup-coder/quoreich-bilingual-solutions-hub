@@ -1,7 +1,5 @@
 import { HttpException, HttpStatus } from '@nestjs/common';
 
-const MAX_ATTEMPTS = 10;
-const WINDOW_MS = 15 * 60_000;
 const MAX_TRACKED_ACCOUNTS = 10_000;
 
 /**
@@ -14,16 +12,21 @@ export class LoginAttempts {
     { count: number; expiresAt: number }
   >();
 
+  constructor(
+    private readonly maxAttempts = 10,
+    private readonly windowMs = 15 * 60_000,
+  ) {}
+
   /** Counts an attempt before the password check, so parallel guesses count. */
   register(email: string, now = Date.now()): void {
     let entry = this.attempts.get(email);
     if (!entry || entry.expiresAt <= now) {
       this.attempts.delete(email);
       this.makeRoom(now);
-      entry = { count: 0, expiresAt: now + WINDOW_MS };
+      entry = { count: 0, expiresAt: now + this.windowMs };
       this.attempts.set(email, entry);
     }
-    if (entry.count >= MAX_ATTEMPTS) {
+    if (entry.count >= this.maxAttempts) {
       throw new HttpException(
         'Too many login attempts',
         HttpStatus.TOO_MANY_REQUESTS,

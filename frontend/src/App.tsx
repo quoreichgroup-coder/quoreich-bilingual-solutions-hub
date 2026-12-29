@@ -107,7 +107,7 @@ const normalizeText = (value: string) =>
 
 function App() {
   const [language, setLanguage] = useState<"en" | "fr">(() =>
-    localStorage.getItem("marketplace-language") === "fr" ? "fr" : "en",
+    localStorage.getItem("marketplace-language") === "en" ? "en" : "fr",
   );
   const [theme, setTheme] = useState<"light" | "dark">(() =>
     localStorage.getItem("marketplace-theme") === "dark" ? "dark" : "light",
@@ -527,6 +527,7 @@ function App() {
     try {
       const { data } = await api.post<Order>("/orders", {
         currency,
+        language,
         items: cart.map((line) => ({ productId: line.product.id, quantity: line.quantity })),
         shippingName: form.get("shippingName"),
         phone: form.get("phone"),

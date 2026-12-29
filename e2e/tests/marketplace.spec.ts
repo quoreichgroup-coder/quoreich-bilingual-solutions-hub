@@ -24,8 +24,6 @@ test("UAT: admin sells a product, customer orders it, admin ships it", async ({
   const shop = await shopContext.newPage();
   const shopProblems = watch(shop);
   await shop.goto(SHOP);
-  const toFrench = shop.getByRole("button", { name: "Switch language" });
-  if (await toFrench.count()) await toFrench.click();
   await shop.getByLabel("Rechercher des produits").fill(name);
   await shop
     .getByRole("button", { name: /Ajouter au panier/ })

@@ -16,6 +16,7 @@ describe('AuthController sessions', () => {
   const authService = {
     login: vi.fn(),
     register: vi.fn(),
+    revokeSessions: vi.fn(),
   } as unknown as AuthService;
   const controller = new AuthController(authService);
 
@@ -27,6 +28,7 @@ describe('AuthController sessions', () => {
     vi.mocked(authService.login).mockResolvedValue({
       user,
       token: 'signed-token',
+      deviceToken: 'device-token',
     });
     const originalNodeEnv = process.env.NODE_ENV;
     process.env.NODE_ENV = 'production';
@@ -35,6 +37,7 @@ describe('AuthController sessions', () => {
     try {
       result = await controller.login(
         { email: user.email, password: 'password' },
+        {},
         response as unknown as Response,
       );
     } finally {
@@ -57,10 +60,14 @@ describe('AuthController sessions', () => {
     expect(result).not.toHaveProperty('token');
   });
 
-  it('clears the session cookie on logout', () => {
-    expect(controller.logout(response as unknown as Response)).toEqual({
-      ok: true,
-    });
+  it('clears the session cookie and revokes its token on logout', async () => {
+    await expect(
+      controller.logout(
+        { headers: { cookie: 'quoreich_session=signed-token' } },
+        response as unknown as Response,
+      ),
+    ).resolves.toEqual({ ok: true });
+    expect(authService.revokeSessions).toHaveBeenCalledWith('signed-token');
 
     expect(response.clearCookie).toHaveBeenCalledWith(
       'quoreich_session',

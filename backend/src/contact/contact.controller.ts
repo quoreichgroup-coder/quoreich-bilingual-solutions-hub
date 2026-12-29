@@ -3,11 +3,11 @@ import {
   Controller,
   Get,
   Param,
-  ParseIntPipe,
   Patch,
   Post,
   UseGuards,
 } from '@nestjs/common';
+import { ParseIdPipe } from '../common/parse-id.pipe';
 import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -43,7 +43,7 @@ export class ContactController {
   @Roles('ADMIN')
   @ApiCookieAuth('session')
   updateStatus(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseIdPipe) id: number,
     @Body() dto: UpdateContactStatusDto,
   ) {
     return this.contactService.updateStatus(id, dto.status);
@@ -53,7 +53,7 @@ export class ContactController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN')
   @ApiCookieAuth('session')
-  retryNotification(@Param('id', ParseIntPipe) id: number) {
+  retryNotification(@Param('id', ParseIdPipe) id: number) {
     return this.contactService.retryNotification(id);
   }
 }

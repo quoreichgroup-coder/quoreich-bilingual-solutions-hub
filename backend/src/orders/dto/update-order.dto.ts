@@ -1,8 +1,9 @@
-import { IsOptional, IsEnum } from 'class-validator';
+import { IsEnum } from 'class-validator';
+import { IsOmittable } from '../../common/is-omittable';
 import { OrderStatus } from '@prisma/client';
 
 export class UpdateOrderDto {
   @IsEnum(OrderStatus)
-  @IsOptional()
+  @IsOmittable()
   status?: OrderStatus;
 }

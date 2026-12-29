@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { RequestMethod, ValidationPipe } from '@nestjs/common';
+import { RejectNulBytesPipe } from './common/reject-nul-bytes.pipe';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -72,6 +73,7 @@ async function bootstrap() {
   });
   // Global validation pipe
   app.useGlobalPipes(
+    new RejectNulBytesPipe(),
     new ValidationPipe({
       whitelist: true,
       forbidNonWhitelisted: true,

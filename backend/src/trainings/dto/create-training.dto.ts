@@ -14,6 +14,7 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
+import { IsOmittable } from '../../common/is-omittable';
 
 const trimString = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;
@@ -150,12 +151,12 @@ export class CreateTrainingDto {
   category!: string;
 
   @ApiPropertyOptional({ enum: TrainingLevel })
-  @IsOptional()
+  @IsOmittable()
   @IsEnum(TrainingLevel)
   level?: TrainingLevel;
 
   @ApiPropertyOptional({ enum: TrainingFormat })
-  @IsOptional()
+  @IsOmittable()
   @IsEnum(TrainingFormat)
   format?: TrainingFormat;
 
@@ -181,18 +182,18 @@ export class CreateTrainingDto {
   imageUrl?: string | null;
 
   @ApiPropertyOptional()
-  @IsOptional()
+  @IsOmittable()
   @IsBoolean()
   featured?: boolean;
 
   @ApiPropertyOptional()
-  @IsOptional()
+  @IsOmittable()
   @IsBoolean()
   published?: boolean;
 }
 
 export class UpdateTrainingDto {
-  @IsOptional()
+  @IsOmittable()
   @Transform(trimString)
   @IsString()
   @MinLength(2)
@@ -202,49 +203,49 @@ export class UpdateTrainingDto {
   })
   slug?: string;
 
-  @IsOptional()
+  @IsOmittable()
   @Transform(trimString)
   @IsString()
   @MinLength(2)
   @MaxLength(160)
   titleFr?: string;
 
-  @IsOptional()
+  @IsOmittable()
   @Transform(trimString)
   @IsString()
   @MinLength(2)
   @MaxLength(160)
   titleEn?: string;
 
-  @IsOptional()
+  @IsOmittable()
   @Transform(trimString)
   @IsString()
   @MinLength(10)
   @MaxLength(500)
   summaryFr?: string;
 
-  @IsOptional()
+  @IsOmittable()
   @Transform(trimString)
   @IsString()
   @MinLength(10)
   @MaxLength(500)
   summaryEn?: string;
 
-  @IsOptional()
+  @IsOmittable()
   @Transform(trimString)
   @IsString()
   @MinLength(5)
   @MaxLength(500)
   audienceFr?: string;
 
-  @IsOptional()
+  @IsOmittable()
   @Transform(trimString)
   @IsString()
   @MinLength(5)
   @MaxLength(500)
   audienceEn?: string;
 
-  @IsOptional()
+  @IsOmittable()
   @Transform(trimStringArray)
   @IsArray()
   @ArrayMinSize(1)
@@ -254,7 +255,7 @@ export class UpdateTrainingDto {
   @MaxLength(240, { each: true })
   objectivesFr?: string[];
 
-  @IsOptional()
+  @IsOmittable()
   @Transform(trimStringArray)
   @IsArray()
   @ArrayMinSize(1)
@@ -264,7 +265,7 @@ export class UpdateTrainingDto {
   @MaxLength(240, { each: true })
   objectivesEn?: string[];
 
-  @IsOptional()
+  @IsOmittable()
   @Transform(trimStringArray)
   @IsArray()
   @ArrayMinSize(1)
@@ -274,7 +275,7 @@ export class UpdateTrainingDto {
   @MaxLength(240, { each: true })
   syllabusFr?: string[];
 
-  @IsOptional()
+  @IsOmittable()
   @Transform(trimStringArray)
   @IsArray()
   @ArrayMinSize(1)
@@ -284,32 +285,32 @@ export class UpdateTrainingDto {
   @MaxLength(240, { each: true })
   syllabusEn?: string[];
 
-  @IsOptional()
+  @IsOmittable()
   @Transform(trimString)
   @IsString()
   @MinLength(2)
   @MaxLength(100)
   durationFr?: string;
 
-  @IsOptional()
+  @IsOmittable()
   @Transform(trimString)
   @IsString()
   @MinLength(2)
   @MaxLength(100)
   durationEn?: string;
 
-  @IsOptional()
+  @IsOmittable()
   @Transform(trimString)
   @IsString()
   @MinLength(2)
   @MaxLength(100)
   category?: string;
 
-  @IsOptional()
+  @IsOmittable()
   @IsEnum(TrainingLevel)
   level?: TrainingLevel;
 
-  @IsOptional()
+  @IsOmittable()
   @IsEnum(TrainingFormat)
   format?: TrainingFormat;
 
@@ -331,11 +332,11 @@ export class UpdateTrainingDto {
   @MaxLength(500)
   imageUrl?: string | null;
 
-  @IsOptional()
+  @IsOmittable()
   @IsBoolean()
   featured?: boolean;
 
-  @IsOptional()
+  @IsOmittable()
   @IsBoolean()
   published?: boolean;
 }

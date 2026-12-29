@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 
 const api = vi.hoisted(() => ({
@@ -23,6 +23,7 @@ const products = [
     description: "Hand-thrown ceramic",
     category: "Home",
     price: "12.50",
+    priceXof: 7500,
     stock: 5,
     images: [],
   },
@@ -32,12 +33,15 @@ const products = [
     description: "Soft woven linen",
     category: "Textiles",
     price: "32.00",
+    priceXof: null,
     stock: 3,
     images: [],
   },
 ];
 
 const customer = { id: 41, email: "shopper@example.com", role: "CLIENT" as const };
+
+afterEach(cleanup);
 
 beforeEach(() => {
   localStorage.clear();
@@ -89,6 +93,21 @@ describe("marketplace storefront", () => {
       expect(localStorage.getItem("marketplace-theme")).toBe("dark");
     });
     expect(screen.getByRole("button", { name: "Passer au thème clair" })).toBeInTheDocument();
+  });
+
+  it("shows CFA prices first and switches to dollars", async () => {
+    render(<App />);
+    const card = (name: string) => within(screen.getByText(name).closest("article") as HTMLElement);
+
+    await screen.findByText("Stoneware cup");
+    expect(card("Stoneware cup").getByText(/7,500/)).toBeInTheDocument();
+    expect(card("Linen throw").getByText("Price on request")).toBeInTheDocument();
+    expect(card("Linen throw").getByRole("button", { name: /Unavailable/ })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Show prices in US dollars" }));
+    expect(card("Stoneware cup").getByText("$12.50")).toBeInTheDocument();
+    expect(card("Linen throw").getByText("$32.00")).toBeInTheDocument();
+    expect(localStorage.getItem("marketplace-currency")).toBe("USD");
   });
 
   it("adds a product to the basket and prompts guests to sign in at checkout", async () => {

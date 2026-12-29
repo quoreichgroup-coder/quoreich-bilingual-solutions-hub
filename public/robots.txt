@@ -18,4 +18,4 @@ User-agent: *
 Allow: /
 Disallow: /admin
 
-Sitemap: https://quoreichgroup.bf/sitemap.xml
+Sitemap: https://www.quoreichgroup.bf/sitemap.xml

@@ -4,9 +4,15 @@ import {
   NotFoundException,
   ConflictException,
 } from '@nestjs/common';
+import { Currency } from '@prisma/client';
 import { PrismaService } from '../prisma.service';
-import { CreateOrderDto } from './dto/create-order.dto';
+import { CreateOrderDto, MAX_UNITS_PER_PRODUCT } from './dto/create-order.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
+
+/** Unpaid orders hold stock, so one customer may only have a few open. */
+export const MAX_PENDING_ORDERS = 5;
+/** Largest total the Decimal(10, 2) column can hold, in cents. */
+const MAX_TOTAL_CENTS = 9_999_999_999;
 
 @Injectable()
 export class OrdersService {
@@ -21,7 +27,19 @@ export class OrdersService {
       );
     }
 
+    if ([...quantities.values()].some((q) => q > MAX_UNITS_PER_PRODUCT)) {
+      throw new BadRequestException('Order quantity limit exceeded');
+    }
+
+    const currency = dto.currency ?? Currency.USD;
     return this.prisma.$transaction(async (transaction) => {
+      const pendingOrders = await transaction.order.count({
+        where: { userId, status: 'PENDING' },
+      });
+      if (pendingOrders >= MAX_PENDING_ORDERS) {
+        throw new ConflictException('Too many pending orders');
+      }
+
       const items = await Promise.all(
         [...quantities.entries()].map(async ([productId, quantity]) => {
           const product = await transaction.product.findUnique({
@@ -34,14 +52,24 @@ export class OrdersService {
               `Insufficient stock for ${product.name}`,
             );
           }
-          return { product, quantity };
+          const price =
+            currency === Currency.XOF ? product.priceXof : product.price;
+          if (price === null) {
+            throw new ConflictException(
+              `No ${currency} price for ${product.name}`,
+            );
+          }
+          return { product, quantity, price };
         }),
       );
       const totalCents = items.reduce(
         (sum, item) =>
-          sum + Math.round(Number(item.product.price) * 100) * item.quantity,
+          sum + Math.round(Number(item.price) * 100) * item.quantity,
         0,
       );
+      if (totalCents > MAX_TOTAL_CENTS) {
+        throw new BadRequestException('Order total is too large');
+      }
 
       for (const item of items) {
         const updated = await transaction.product.updateMany({
@@ -59,6 +87,7 @@ export class OrdersService {
         data: {
           userId,
           total: (totalCents / 100).toFixed(2),
+          currency,
           paymentMethod: 'COD',
           status: 'PENDING',
           shippingName: dto.shippingName,
@@ -67,10 +96,10 @@ export class OrdersService {
           city: dto.city,
           postalCode: dto.postalCode,
           items: {
-            create: items.map(({ product, quantity }) => ({
+            create: items.map(({ product, quantity, price }) => ({
               productId: product.id,
               quantity,
-              price: product.price,
+              price,
             })),
           },
         },
@@ -124,18 +153,19 @@ export class OrdersService {
         throw new ConflictException('Order status changed; refresh and retry');
       }
 
-      if (
-        dto.status === 'CANCELLED' &&
-        current.status !== 'CANCELLED' &&
-        current.status !== 'SHIPPED'
-      ) {
+      // Shipped goods have left: cancelling keeps them deducted, so a later
+      // reactivation must not deduct them a second time.
+      let stockDeducted = current.stockDeducted;
+      if (dto.status === 'CANCELLED' && current.status !== 'SHIPPED') {
+        stockDeducted = false;
         for (const item of current.items) {
           await transaction.product.update({
             where: { id: item.productId },
             data: { stock: { increment: item.quantity } },
           });
         }
-      } else if (current.status === 'CANCELLED') {
+      } else if (current.status === 'CANCELLED' && !current.stockDeducted) {
+        stockDeducted = true;
         for (const item of current.items) {
           const reserved = await transaction.product.updateMany({
             where: { id: item.productId, stock: { gte: item.quantity } },
@@ -149,7 +179,10 @@ export class OrdersService {
         }
       }
 
-      return transaction.order.update({ where: { id }, data: dto });
+      return transaction.order.update({
+        where: { id },
+        data: { status: dto.status, stockDeducted },
+      });
     });
   }
 

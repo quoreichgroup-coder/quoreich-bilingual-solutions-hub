@@ -32,6 +32,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { adminRequest, getAdminApiError } from "@/lib/admin-api";
+import { formatMoney, type Currency } from "@/lib/money";
 
 type AdminProduct = {
   id: number;
@@ -43,6 +44,7 @@ type AdminProduct = {
 type AdminOrder = {
   id: number;
   total: string | number;
+  currency: Currency;
   status: "PENDING" | "PAID" | "CANCELLED" | "SHIPPED";
   createdAt: string;
   user?: { email: string };
@@ -63,9 +65,6 @@ type AdminTrainingSummary = {
   id: number;
   published: boolean;
 };
-
-const money = (amount: string | number) =>
-  new Intl.NumberFormat("fr-FR", { style: "currency", currency: "USD" }).format(Number(amount));
 
 const statusLabel: Record<AdminOrder["status"], string> = {
   PENDING: "En attente",
@@ -253,7 +252,9 @@ export function AdminDashboard() {
                         {statusLabel[order.status]}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-right font-medium">{money(order.total)}</TableCell>
+                    <TableCell className="text-right font-medium">
+                      {formatMoney(order.total, order.currency)}
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>

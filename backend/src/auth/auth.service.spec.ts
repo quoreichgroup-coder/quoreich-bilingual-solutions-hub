@@ -5,7 +5,11 @@ import { UnauthorizedException } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
 import { AuthService } from './auth.service';
 
-vi.mock('bcrypt', () => ({ hash: vi.fn(), compare: vi.fn() }));
+vi.mock('bcrypt', () => ({
+  hash: vi.fn(),
+  compare: vi.fn(),
+  getRounds: vi.fn().mockReturnValue(12),
+}));
 
 describe('AuthService', () => {
   it('always registers a client and never returns the password hash', async () => {
@@ -67,5 +71,38 @@ describe('AuthService', () => {
     await expect(service.getCurrentUser(8)).rejects.toBeInstanceOf(
       UnauthorizedException,
     );
+  });
+
+  it('lets a known browser sign in while strangers lock the account', async () => {
+    const user = {
+      id: 8,
+      email: 'shopper@example.com',
+      password: 'stored-hash',
+      role: Role.CLIENT,
+      active: true,
+      tokenVersion: 0,
+    };
+    const service = new AuthService(
+      {
+        user: { findUnique: vi.fn().mockResolvedValue(user) },
+      } as unknown as PrismaService,
+      new JwtService({ secret: 'test-secret' }),
+    );
+    const login = (password: string, device?: string) =>
+      service.login({ email: user.email, password }, device);
+    vi.mocked(bcrypt.compare).mockImplementation(
+      (async (value: string) => value === 'right') as never,
+    );
+
+    const { deviceToken } = await login('right');
+    for (let i = 0; i < 10; i += 1) {
+      await expect(login('wrong')).rejects.toBeInstanceOf(
+        UnauthorizedException,
+      );
+    }
+
+    await expect(login('right')).rejects.toThrow('Too many login attempts');
+    await expect(login('right', 'forged')).rejects.toThrow('Too many');
+    await expect(login('right', deviceToken)).resolves.toHaveProperty('token');
   });
 });

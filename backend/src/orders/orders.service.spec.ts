@@ -1,12 +1,23 @@
-import { ConflictException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma.service';
 import { CreateOrderDto } from './dto/create-order.dto';
-import { OrdersService } from './orders.service';
+import { MAX_PENDING_ORDERS, OrdersService } from './orders.service';
 
 describe('OrdersService', () => {
-  const product = { id: 7, name: 'Stoneware cup', price: '12.50', stock: 5 };
+  const product = {
+    id: 7,
+    name: 'Stoneware cup',
+    price: '12.50',
+    priceXof: 7500,
+    stock: 5,
+  };
   const orderCreate = vi.fn();
+  const orderCount = vi.fn().mockResolvedValue(0);
   const orderUpdate = vi.fn();
   const orderUpdateMany = vi.fn();
   const orderDelete = vi.fn();
@@ -23,6 +34,7 @@ describe('OrdersService', () => {
     },
     order: {
       create: orderCreate,
+      count: orderCount,
       findUnique,
       update: orderUpdate,
       updateMany: orderUpdateMany,
@@ -65,12 +77,86 @@ describe('OrdersService', () => {
         data: expect.objectContaining({
           userId: 41,
           total: '25.00',
+          currency: 'USD',
           paymentMethod: 'COD',
           status: 'PENDING',
           shippingName: 'Customer',
         }),
       }),
     );
+  });
+
+  const checkout = (quantity: number) =>
+    ({ items: [{ productId: 7, quantity }] }) as CreateOrderDto;
+
+  it('charges the CFA price when the customer orders in CFA', async () => {
+    orderCreate.mockResolvedValue({ id: 25 });
+    updateMany.mockResolvedValue({ count: 1 });
+
+    await service.create(41, { ...checkout(2), currency: 'XOF' });
+
+    const { data } = orderCreate.mock.calls[0][0];
+    expect(data).toMatchObject({ total: '15000.00', currency: 'XOF' });
+    expect(data.items.create[0].price).toBe(7500);
+  });
+
+  it('refuses a CFA order for a product without a CFA price', async () => {
+    transaction.product.findUnique.mockResolvedValueOnce({
+      ...product,
+      priceXof: null,
+    });
+
+    await expect(
+      service.create(41, { ...checkout(1), currency: 'XOF' }),
+    ).rejects.toThrow('No XOF price for Stoneware cup');
+    expect(updateMany).not.toHaveBeenCalled();
+  });
+
+  it('refuses a new order when the customer has too many pending', async () => {
+    orderCount.mockResolvedValueOnce(MAX_PENDING_ORDERS);
+
+    await expect(service.create(41, checkout(1))).rejects.toBeInstanceOf(
+      ConflictException,
+    );
+    expect(updateMany).not.toHaveBeenCalled();
+  });
+
+  it('applies the unit limit across repeated lines of one product', async () => {
+    const line = { productId: 7, quantity: 15 };
+
+    await expect(
+      service.create(41, { items: [line, line] } as CreateOrderDto),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('refuses a total the database cannot store', async () => {
+    transaction.product.findUnique.mockResolvedValueOnce({
+      ...product,
+      price: '99999999.99',
+    });
+
+    await expect(service.create(41, checkout(2))).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+  });
+
+  it('does not deduct shipped goods again after cancel and reactivate', async () => {
+    findUnique.mockResolvedValue({
+      id: 24,
+      status: 'CANCELLED',
+      stockDeducted: true,
+      updatedAt: new Date(),
+      items: [{ productId: 7, quantity: 2 }],
+    });
+    orderUpdateMany.mockResolvedValue({ count: 1 });
+
+    await service.update(24, { status: 'PENDING' });
+
+    expect(updateMany).not.toHaveBeenCalled();
+    expect(orderUpdate).toHaveBeenCalledWith({
+      where: { id: 24 },
+      data: { status: 'PENDING', stockDeducted: true },
+    });
   });
 
   it('scopes customer order lists to the authenticated user', async () => {

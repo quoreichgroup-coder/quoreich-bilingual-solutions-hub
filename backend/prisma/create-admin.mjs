@@ -18,12 +18,16 @@ if (!process.env.DATABASE_URL && existsSync(envPath)) {
   }
 }
 
-const email = (process.argv[2] || 'admin@quoreichgroup.bf').trim().toLowerCase();
-const generated = !process.argv[3];
-const password = process.argv[3] || `Qr!${randomBytes(12).toString('base64url')}`;
+const superAdmin = process.argv.includes('--super');
+const args = process.argv.slice(2).filter((arg) => arg !== '--super');
+const email = (args[0] || 'admin@quoreichgroup.bf').trim().toLowerCase();
+const generated = !args[1];
+const password = args[1] || `Qr!${randomBytes(12).toString('base64url')}`;
 
 if (!email.includes('@')) {
-  console.error('Usage: node prisma/create-admin.mjs <email> [password]');
+  console.error(
+    'Usage: node prisma/create-admin.mjs <email> [password] [--super]',
+  );
   process.exit(1);
 }
 if (password.length < 10) {
@@ -33,14 +37,28 @@ if (password.length < 10) {
 
 const prisma = new PrismaClient();
 try {
+  const existing = await prisma.user.findUnique({
+    where: { email },
+    select: { role: true },
+  });
+  // A super administrator is never demoted, only given a new password.
+  const role =
+    superAdmin || existing?.role === Role.SUPER_ADMIN
+      ? Role.SUPER_ADMIN
+      : Role.ADMIN;
   const hashedPassword = await bcrypt.hash(password, 12);
   const user = await prisma.user.upsert({
     where: { email },
-    update: { password: hashedPassword, role: Role.ADMIN, active: true },
+    update: {
+      password: hashedPassword,
+      role,
+      active: true,
+      tokenVersion: { increment: 1 },
+    },
     create: {
       email,
       password: hashedPassword,
-      role: Role.ADMIN,
+      role,
       active: true,
     },
     select: { id: true, email: true, role: true, active: true },
@@ -56,4 +74,3 @@ try {
 } finally {
   await prisma.$disconnect();
 }
-

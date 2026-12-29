@@ -46,7 +46,7 @@ The public website can be built as a Node.js server container:
 
 ```sh
 docker build \
-  --build-arg VITE_API_URL=https://api.quoreichgroup.bf/api/v1 \
+  --build-arg VITE_API_URL=https://shop.quoreichgroup.bf/api/v1 \
   -t quoreich-site:latest .
 docker run -d --restart unless-stopped --name quoreich-site \
   -p 127.0.0.1:3000:3000 quoreich-site:latest
@@ -59,7 +59,7 @@ environment with a strong `JWT_SECRET`, the production database URL, internal
 MinIO credentials, and
 `FRONTEND_ORIGIN=https://quoreichgroup.bf,https://www.quoreichgroup.bf`.
 Set the website build's `VITE_API_URL` to
-`https://api.quoreichgroup.bf/api/v1`. `Caddyfile` contains the host routing for
+`https://shop.quoreichgroup.bf/api/v1`. `Caddyfile` contains the host routing for
 the website, API (bound locally on port 3001), and public object URLs (MinIO API
 bound locally on port 9000; never proxy the MinIO console). Configure
 `MINIO_PUBLIC_URL=https://objects.quoreichgroup.bf`, and provide

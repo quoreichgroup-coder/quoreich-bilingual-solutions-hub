@@ -63,6 +63,7 @@ type UserList = {
 
 function AdminUsersPage() {
   const { user: currentUser } = useAdminSession();
+  const isSuperAdmin = currentUser.role === "SUPER_ADMIN";
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -278,6 +279,10 @@ function AdminUsersPage() {
                 <TableBody>
                   {result.items.map((account) => {
                     const isSelf = account.id === currentUser.id;
+                    const isProtected = account.role === "SUPER_ADMIN";
+                    // Only the super administrator manages administrators.
+                    const locked =
+                      isSelf || isProtected || (account.role === "ADMIN" && !isSuperAdmin);
                     const busy = busyUserId === account.id;
                     const initials = account.email.slice(0, 2).toUpperCase();
                     return (
@@ -302,15 +307,18 @@ function AdminUsersPage() {
                             onValueChange={(role) =>
                               void updateRole(account, role as AdminUser["role"])
                             }
-                            disabled={busy || !account.active || isSelf}
+                            disabled={busy || !account.active || locked || !isSuperAdmin}
                           >
-                            <SelectTrigger aria-label={`Rôle de ${account.email}`} className="w-36">
+                            <SelectTrigger aria-label={`Rôle de ${account.email}`} className="w-48">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
                               <SelectGroup>
                                 <SelectItem value="CLIENT">Client</SelectItem>
                                 <SelectItem value="ADMIN">Administrateur</SelectItem>
+                                {isProtected && (
+                                  <SelectItem value="SUPER_ADMIN">Super administrateur</SelectItem>
+                                )}
                               </SelectGroup>
                             </SelectContent>
                           </Select>
@@ -325,12 +333,16 @@ function AdminUsersPage() {
                             <Button
                               variant="outline"
                               size="sm"
-                              disabled={busy || isSelf}
+                              disabled={busy || locked}
                               onClick={() => void updateStatus(account)}
                               title={
-                                isSelf
-                                  ? "Vous ne pouvez pas suspendre votre propre compte"
-                                  : undefined
+                                isProtected
+                                  ? "Le compte super administrateur est protégé"
+                                  : isSelf
+                                    ? "Vous ne pouvez pas suspendre votre propre compte"
+                                    : locked
+                                      ? "Réservé au super administrateur"
+                                      : undefined
                               }
                             >
                               {account.active ? (
@@ -344,7 +356,7 @@ function AdminUsersPage() {
                               variant="ghost"
                               size="icon"
                               aria-label={`Supprimer ${account.email}`}
-                              disabled={busy || isSelf}
+                              disabled={busy || locked}
                               onClick={() => setUserToDelete(account)}
                             >
                               <Trash2 />

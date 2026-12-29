@@ -8,13 +8,15 @@ import {
   Delete,
   UseGuards,
   Request,
-  ParseIntPipe,
 } from '@nestjs/common';
+import { ParseIdPipe } from '../common/parse-id.pipe';
+import { Throttle } from '@nestjs/throttler';
 import { OrdersService } from './orders.service';
+import { UserThrottlerGuard } from './user-throttler.guard';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
-import { RolesGuard, Roles } from '../auth/roles.guard';
+import { isAdmin, RolesGuard, Roles } from '../auth/roles.guard';
 import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 
 @ApiTags('orders')
@@ -30,25 +32,26 @@ export class OrdersController {
   ) {
     return this.ordersService.findAll(
       request.user.userId,
-      request.user.role === 'ADMIN',
+      isAdmin(request.user.role),
     );
   }
 
   @Get(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   async findOne(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseIdPipe) id: number,
     @Request() request: { user: { userId: number; role: string } },
   ) {
     return this.ordersService.findOne(
       id,
       request.user.userId,
-      request.user.role === 'ADMIN',
+      isAdmin(request.user.role),
     );
   }
 
   @Post()
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, UserThrottlerGuard)
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   async create(
     @Body() dto: CreateOrderDto,
     @Request() request: { user: { userId: number } },
@@ -60,7 +63,7 @@ export class OrdersController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN')
   async update(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseIdPipe) id: number,
     @Body() dto: UpdateOrderDto,
   ) {
     return this.ordersService.update(id, dto);
@@ -69,7 +72,7 @@ export class OrdersController {
   @Delete(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN')
-  async remove(@Param('id', ParseIntPipe) id: number) {
+  async remove(@Param('id', ParseIdPipe) id: number) {
     return this.ordersService.remove(id);
   }
 }

@@ -7,6 +7,10 @@ import {
 import { Reflector } from '@nestjs/core';
 import { Observable } from 'rxjs';
 
+/** A super administrator can do everything an administrator can. */
+export const isAdmin = (role: string) =>
+  role === 'ADMIN' || role === 'SUPER_ADMIN';
+
 export const ROLES_KEY = 'roles';
 export const Roles = (...roles: string[]) => SetMetadata(ROLES_KEY, roles);
 
@@ -26,6 +30,10 @@ export class RolesGuard implements CanActivate {
     }
     const request = context.switchToHttp().getRequest();
     const user = request.user;
-    return Boolean(user && requiredRoles.includes(user.role));
+    return Boolean(
+      user &&
+      (requiredRoles.includes(user.role) ||
+        (requiredRoles.includes('ADMIN') && isAdmin(user.role))),
+    );
   }
 }

@@ -9,12 +9,12 @@ import {
   UseGuards,
   UseInterceptors,
   UploadedFiles,
-  ParseIntPipe,
   BadRequestException,
   Logger,
   Header,
   Query,
 } from '@nestjs/common';
+import { ParseIdPipe } from '../common/parse-id.pipe';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { ProductsService } from './products.service';
 import { CreateProductDto } from './dto/create-product.dto';
@@ -85,7 +85,7 @@ export class ProductsController {
   @Get(':id')
   @ApiOperation({ summary: 'Get a product by id' })
   @ApiResponse({ status: 200, description: 'Product details' })
-  async findOne(@Param('id', ParseIntPipe) id: number) {
+  async findOne(@Param('id', ParseIdPipe) id: number) {
     return this.productService.findOne(id);
   }
 
@@ -94,7 +94,7 @@ export class ProductsController {
   @Header('X-Robots-Tag', 'index, follow')
   @ApiExcludeEndpoint()
   async share(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseIdPipe) id: number,
     @Query('lang') requestedLanguage?: string,
   ) {
     const product = await this.productService.findOne(id);
@@ -167,11 +167,12 @@ export class ProductsController {
       properties: {
         name: { type: 'string' },
         description: { type: 'string' },
-        price: { type: 'number' },
+        price: { type: 'number', description: 'US dollars' },
+        priceXof: { type: 'integer', description: 'CFA francs' },
         stock: { type: 'integer' },
         files: { type: 'array', items: { type: 'string', format: 'binary' } },
       },
-      required: ['name', 'price', 'stock'],
+      required: ['name', 'price', 'priceXof', 'stock'],
     },
   })
   async create(
@@ -195,7 +196,7 @@ export class ProductsController {
   @ApiResponse({ status: 200, description: 'Product updated' })
   @ApiConsumes('multipart/form-data')
   async update(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseIdPipe) id: number,
     @Body() dto: UpdateProductDto,
     @UploadedFiles() files: UploadedImage[] = [],
   ) {
@@ -216,8 +217,8 @@ export class ProductsController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN')
   async removeImage(
-    @Param('id', ParseIntPipe) productId: number,
-    @Param('imageId', ParseIntPipe) imageId: number,
+    @Param('id', ParseIdPipe) productId: number,
+    @Param('imageId', ParseIdPipe) imageId: number,
   ) {
     const image = await this.productService.findImage(productId, imageId);
     const removed = await this.productService.removeImage(productId, imageId);
@@ -230,7 +231,7 @@ export class ProductsController {
   @Roles('ADMIN')
   @ApiOperation({ summary: 'Delete a product' })
   @ApiResponse({ status: 200, description: 'Product deleted' })
-  async remove(@Param('id', ParseIntPipe) id: number) {
+  async remove(@Param('id', ParseIdPipe) id: number) {
     const product = await this.productService.findOne(id);
     const removed = await this.productService.remove(id);
     await this.deleteProductImages(product.images.map((image) => image.url));

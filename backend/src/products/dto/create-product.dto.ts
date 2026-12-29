@@ -1,4 +1,4 @@
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsString,
   IsNotEmpty,
@@ -11,6 +11,7 @@ import {
 } from 'class-validator';
 
 export class CreateProductDto {
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
   @IsNotEmpty()
   @MaxLength(160)
@@ -31,6 +32,12 @@ export class CreateProductDto {
   @Min(0.01)
   @Max(99999999.99)
   price: number;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(99999999)
+  priceXof: number;
 
   @Type(() => Number)
   @IsInt()

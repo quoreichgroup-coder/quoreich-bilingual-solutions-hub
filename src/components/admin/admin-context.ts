@@ -3,10 +3,13 @@ import { createContext, useContext } from "react";
 export type AdminIdentity = {
   id: number;
   email: string;
-  role: "ADMIN" | "CLIENT";
+  role: "SUPER_ADMIN" | "ADMIN" | "CLIENT";
   isActive?: boolean;
   suspendedAt?: string | null;
 };
+
+export const isAdminRole = (role: AdminIdentity["role"]) =>
+  role === "ADMIN" || role === "SUPER_ADMIN";
 
 export type AdminSession = {
   user: AdminIdentity;

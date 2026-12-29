@@ -2,13 +2,15 @@ import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "re
 import axios from "axios";
 import "./styles.css";
 
-type User = { id: number; email: string; role: "ADMIN" | "CLIENT" };
+type Currency = "XOF" | "USD";
+type User = { id: number; email: string; role: "SUPER_ADMIN" | "ADMIN" | "CLIENT" };
 type Product = {
   id: number;
   name: string;
   category?: string | null;
   description?: string | null;
   price: string | number;
+  priceXof: number | null;
   stock: number;
   createdAt?: string;
   images: { id: number; url: string; alt?: string | null }[];
@@ -16,6 +18,7 @@ type Product = {
 type Order = {
   id: number;
   total: string | number;
+  currency: Currency;
   status: string;
   paymentMethod: string;
   createdAt: string;
@@ -50,6 +53,13 @@ const localizeApiMessage = (message: string, language: "en" | "fr") => {
     "Invalid credentials": "Adresse e-mail ou mot de passe incorrect.",
     "An account with this email already exists": "Un compte existe déjà avec cette adresse e-mail.",
     "Account is unavailable": "Ce compte n’est pas disponible.",
+    "Too many login attempts": "Trop de tentatives. Réessayez dans quelques minutes.",
+    "ThrottlerException: Too Many Requests":
+      "Trop de tentatives. Patientez une minute avant de réessayer.",
+    "Too many pending orders":
+      "Vous avez déjà plusieurs commandes en attente. Attendez leur traitement avant d’en passer une autre.",
+    "Order quantity limit exceeded": "La quantité est limitée à 20 unités par article.",
+    "Order total is too large": "Le montant de la commande est trop élevé.",
     "Order not found": "Commande introuvable.",
     "Product not found": "Produit introuvable.",
     "You are not authorized": "Vous n’êtes pas autorisé à effectuer cette action.",
@@ -59,13 +69,17 @@ const localizeApiMessage = (message: string, language: "en" | "fr") => {
   if (/Insufficient stock for (.+)/.test(message)) {
     return `Stock insuffisant pour ${message.match(/Insufficient stock for (.+)/)?.[1]}.`;
   }
+  if (/^No (XOF|USD) price for /.test(message)) {
+    return "Un produit de votre panier n’a pas de prix dans cette monnaie.";
+  }
   if (message.startsWith("Product ") && message.endsWith(" not found")) {
     return "Un produit de votre panier n’est plus disponible.";
   }
   const validations: Record<string, string> = {
     "must be an email": "L’adresse e-mail n’est pas valide.",
-    "must be longer than or equal to 6 characters":
-      "Le mot de passe doit contenir au moins 6 caractères.",
+    "must be longer than or equal to 10 characters":
+      "Le mot de passe doit contenir au moins 10 caractères.",
+    "quantity must not be greater than 20": "La quantité est limitée à 20 unités par article.",
     "should not be empty": "Ce champ est obligatoire.",
     "must be a string": "La valeur saisie n’est pas valide.",
     "must be a number conforming to the specified constraints": "Le nombre saisi n’est pas valide.",
@@ -76,11 +90,14 @@ const localizeApiMessage = (message: string, language: "en" | "fr") => {
   }
   return "La demande n’a pas abouti. Vérifiez vos informations et réessayez.";
 };
-const currency = (amount: number | string, language: "en" | "fr" = "en") =>
+const formatMoney = (amount: number | string, currency: Currency, language: "en" | "fr") =>
   new Intl.NumberFormat(language === "fr" ? "fr-FR" : "en-US", {
     style: "currency",
-    currency: "USD",
+    currency,
   }).format(Number(amount));
+/** Null when no price is set; baskets saved before CFA prices lack the field. */
+const priceIn = (product: Product, currency: Currency): number | null =>
+  currency === "USD" ? Number(product.price) : (product.priceXof ?? null);
 
 const normalizeText = (value: string) =>
   value
@@ -94,6 +111,9 @@ function App() {
   );
   const [theme, setTheme] = useState<"light" | "dark">(() =>
     localStorage.getItem("marketplace-theme") === "dark" ? "dark" : "light",
+  );
+  const [currency, setCurrency] = useState<Currency>(() =>
+    localStorage.getItem("marketplace-currency") === "USD" ? "USD" : "XOF",
   );
   const [products, setProducts] = useState<Product[]>([]);
   const [loadingProducts, setLoadingProducts] = useState(true);
@@ -124,9 +144,17 @@ function App() {
   const t = (en: string, fr: string) => (language === "en" ? en : fr);
   const cartCount = cart.reduce((total, line) => total + line.quantity, 0);
   const cartTotal = cart.reduce(
-    (total, line) => total + Number(line.product.price) * line.quantity,
+    (total, line) => total + (priceIn(line.product, currency) ?? 0) * line.quantity,
     0,
   );
+  const cartHasUnpricedItem = cart.some((line) => priceIn(line.product, currency) === null);
+  const priceLabel = (product: Product, quantity = 1) => {
+    const price = priceIn(product, currency);
+    return price === null
+      ? t("Price on request", "Prix sur demande")
+      : formatMoney(price * quantity, currency, language);
+  };
+  const canOrder = (product: Product) => product.stock > 0 && priceIn(product, currency) !== null;
   const normalizeCategory = (category?: string | null) => category?.trim() || "";
   const categories = useMemo(
     () =>
@@ -149,20 +177,31 @@ function App() {
         !selectedCategory || normalizeCategory(product.category) === selectedCategory;
       return matchesSearch && matchesCategory;
     });
-    if (sortOrder === "price-low") {
-      return matching.sort((left, right) => Number(left.price) - Number(right.price));
-    }
-    if (sortOrder === "price-high") {
-      return matching.sort((left, right) => Number(right.price) - Number(left.price));
-    }
-    return matching;
-  }, [products, search, selectedCategory, sortOrder]);
+    if (sortOrder === "featured") return matching;
+    const direction = sortOrder === "price-low" ? 1 : -1;
+    return matching.sort((left, right) => {
+      const leftPrice = priceIn(left, currency);
+      const rightPrice = priceIn(right, currency);
+      // Unpriced products always come last.
+      if (leftPrice === null || rightPrice === null) {
+        return Number(leftPrice === null) - Number(rightPrice === null);
+      }
+      return direction * (leftPrice - rightPrice);
+    });
+  }, [currency, products, search, selectedCategory, sortOrder]);
 
   const loadProducts = useCallback(async () => {
     setLoadingProducts(true);
     try {
       const { data } = await api.get<Product[]>("/products");
       setProducts(data);
+      // The basket is saved in the browser: refresh its prices and stock.
+      setCart((current) =>
+        current.map((line) => ({
+          ...line,
+          product: data.find((product) => product.id === line.product.id) ?? line.product,
+        })),
+      );
       setApiError("");
       const productId = Number(new URLSearchParams(window.location.search).get("product"));
       if (Number.isSafeInteger(productId) && productId > 0) {
@@ -405,6 +444,10 @@ function App() {
   }, [authOpen, checkoutOpen, selectedProduct]);
 
   useEffect(() => {
+    localStorage.setItem("marketplace-currency", currency);
+  }, [currency]);
+
+  useEffect(() => {
     localStorage.setItem("marketplace-cart", JSON.stringify(cart));
   }, [cart]);
 
@@ -483,6 +526,7 @@ function App() {
     setCheckoutError("");
     try {
       const { data } = await api.post<Order>("/orders", {
+        currency,
         items: cart.map((line) => ({ productId: line.product.id, quantity: line.quantity })),
         shippingName: form.get("shippingName"),
         phone: form.get("phone"),
@@ -567,6 +611,18 @@ function App() {
             onClick={() => setLanguage(language === "en" ? "fr" : "en")}
           >
             {language === "en" ? "FR" : "EN"}
+          </button>
+          <button
+            className="language-toggle"
+            type="button"
+            aria-label={
+              currency === "XOF"
+                ? t("Show prices in US dollars", "Afficher les prix en dollars")
+                : t("Show prices in CFA francs", "Afficher les prix en FCFA")
+            }
+            onClick={() => setCurrency(currency === "XOF" ? "USD" : "XOF")}
+          >
+            {currency === "XOF" ? "USD" : "FCFA"}
           </button>
           <button
             className="icon-button theme-toggle"
@@ -821,10 +877,10 @@ function App() {
                       )}
                       <button
                         className="quick-add"
-                        disabled={product.stock < 1}
+                        disabled={!canOrder(product)}
                         onClick={() => addToCart(product)}
                       >
-                        {product.stock < 1
+                        {!canOrder(product)
                           ? t("Unavailable", "Indisponible")
                           : t("Add to bag", "Ajouter au panier")}{" "}
                         <span aria-hidden="true">＋</span>
@@ -845,7 +901,7 @@ function App() {
                             t("Made for everyday rituals.", "Pensé pour les petits rituels.")}
                         </p>
                       </div>
-                      <strong>{currency(product.price, language)}</strong>
+                      <strong>{priceLabel(product)}</strong>
                     </div>
                   </article>
                 ))}
@@ -969,9 +1025,7 @@ function App() {
                 {selectedProduct.category || t("THE QUOREICH EDIT", "LA SÉLECTION QUOREICH")}
               </div>
               <h2 id="product-dialog-title">{selectedProduct.name}</h2>
-              <strong className="product-modal-price">
-                {currency(selectedProduct.price, language)}
-              </strong>
+              <strong className="product-modal-price">{priceLabel(selectedProduct)}</strong>
               <p className="product-modal-description">
                 {selectedProduct.description ||
                   t("Made for everyday rituals.", "Pensé pour les petits rituels.")}
@@ -990,10 +1044,10 @@ function App() {
               </p>
               <button
                 className="primary-button full-width"
-                disabled={selectedProduct.stock < 1}
+                disabled={!canOrder(selectedProduct)}
                 onClick={() => addToCart(selectedProduct)}
               >
-                {selectedProduct.stock < 1
+                {!canOrder(selectedProduct)
                   ? t("Unavailable", "Indisponible")
                   : t("Add to bag", "Ajouter au panier")}{" "}
                 <span aria-hidden="true">＋</span>
@@ -1049,7 +1103,7 @@ function App() {
                       </div>
                       <div className="cart-item-info">
                         <b>{product.name}</b>
-                        <span>{currency(product.price, language)}</span>
+                        <span>{priceLabel(product)}</span>
                         <div className="quantity">
                           <button
                             aria-label={t(
@@ -1080,13 +1134,17 @@ function App() {
                           {t("Remove", "Retirer")}
                         </button>
                       </div>
-                      <b>{currency(Number(product.price) * quantity, language)}</b>
+                      <b>{priceLabel(product, quantity)}</b>
                     </div>
                   ))}
                 </div>
                 <div className="cart-total">
                   <span>{t("Subtotal", "Sous-total")}</span>
-                  <strong>{currency(cartTotal, language)}</strong>
+                  <strong>
+                    {cartHasUnpricedItem
+                      ? t("Price on request", "Prix sur demande")
+                      : formatMoney(cartTotal, currency, language)}
+                  </strong>
                 </div>
                 {!user ? (
                   <div className="checkout-auth">
@@ -1130,7 +1188,7 @@ function App() {
                     )}
                     <button
                       className="primary-button full-width"
-                      disabled={busy || cart.length === 0}
+                      disabled={busy || cart.length === 0 || cartHasUnpricedItem}
                     >
                       {busy
                         ? t("Placing order…", "Commande…")
@@ -1214,7 +1272,7 @@ function App() {
                 label={t("Password", "Mot de passe")}
                 name="password"
                 type="password"
-                minLength={6}
+                minLength={authMode === "login" ? 6 : 10}
                 required
                 autoComplete={authMode === "login" ? "current-password" : "new-password"}
               />
@@ -1315,7 +1373,7 @@ function OrderCard({ order, language }: { order: Order; language: "en" | "fr" })
           </span>
         </div>
         <div className="order-total">
-          <strong>{currency(order.total, language)}</strong>
+          <strong>{formatMoney(order.total, order.currency, language)}</strong>
           <span className={`status status-${order.status.toLowerCase()}`}>
             {statusLabels[order.status] || order.status}
           </span>
@@ -1327,7 +1385,7 @@ function OrderCard({ order, language }: { order: Order; language: "en" | "fr" })
             <span>
               {item.product.name} <i>× {item.quantity}</i>
             </span>
-            <span>{currency(Number(item.price) * item.quantity, language)}</span>
+            <span>{formatMoney(Number(item.price) * item.quantity, order.currency, language)}</span>
           </div>
         ))}
       </div>

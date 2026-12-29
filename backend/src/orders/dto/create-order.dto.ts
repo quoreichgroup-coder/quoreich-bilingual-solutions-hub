@@ -2,24 +2,33 @@ import {
   ArrayMaxSize,
   ArrayMinSize,
   IsArray,
+  IsEnum,
   IsInt,
   IsNotEmpty,
   IsString,
+  Max,
   MaxLength,
   Min,
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
+import { Currency } from '@prisma/client';
+import { IsOmittable } from '../../common/is-omittable';
+import { MAX_ID } from '../../common/parse-id.pipe';
+
+export const MAX_UNITS_PER_PRODUCT = 20;
 
 class OrderItemDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(MAX_ID)
   productId: number;
 
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(MAX_UNITS_PER_PRODUCT)
   quantity: number;
 }
 
@@ -30,6 +39,11 @@ export class CreateOrderDto {
   @ValidateNested({ each: true })
   @Type(() => OrderItemDto)
   items: OrderItemDto[];
+
+  /** Defaults to USD, the only currency before CFA prices existed. */
+  @IsOmittable()
+  @IsEnum(Currency)
+  currency?: Currency;
 
   @IsString()
   @IsNotEmpty()

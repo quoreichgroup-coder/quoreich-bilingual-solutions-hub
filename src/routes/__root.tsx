@@ -101,7 +101,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "robots", content: "index,follow" },
-      { property: "og:image", content: "https://quoreichgroup.bf/quoreich-logo.png" },
+      { property: "og:image", content: "https://www.quoreichgroup.bf/quoreich-logo.png" },
       { property: "og:image:alt", content: "QUOREICH GROUP — Intelligence Beyond Boundaries" },
     ],
     links: [
@@ -165,8 +165,8 @@ function RootComponent() {
               "@context": "https://schema.org",
               "@type": "Organization",
               name: "QUOREICH GROUP SARL",
-              url: "https://quoreichgroup.bf",
-              logo: "https://quoreichgroup.bf/quoreich-logo.png",
+              url: "https://www.quoreichgroup.bf",
+              logo: "https://www.quoreichgroup.bf/quoreich-logo.png",
               description:
                 "Société technologique burkinabè spécialisée dans les logiciels d'entreprise et les services numériques.",
               address: {

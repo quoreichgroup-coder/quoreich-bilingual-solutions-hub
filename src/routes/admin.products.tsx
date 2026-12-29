@@ -46,6 +46,7 @@ import {
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { adminRequest, adminUpload, getAdminApiError } from "@/lib/admin-api";
+import { formatMoney } from "@/lib/money";
 
 export const Route = createFileRoute("/admin/products")({
   component: AdminProductsPage,
@@ -58,12 +59,10 @@ type Product = {
   category?: string | null;
   description?: string | null;
   price: string | number;
+  priceXof: number | null;
   stock: number;
   images: ProductImage[];
 };
-
-const money = (amount: number | string) =>
-  new Intl.NumberFormat("fr-FR", { style: "currency", currency: "USD" }).format(Number(amount));
 
 function AdminProductsPage() {
   useAdminSession();
@@ -145,7 +144,7 @@ function AdminProductsPage() {
     event.preventDefault();
     const form = event.currentTarget;
     const payload = new FormData();
-    for (const key of ["name", "category", "description", "price", "stock"]) {
+    for (const key of ["name", "category", "description", "price", "priceXof", "stock"]) {
       const value = new FormData(form).get(key);
       if (value !== null) payload.set(key, String(value));
     }
@@ -314,7 +313,16 @@ function AdminProductsPage() {
                         </span>
                       </div>
                     </TableCell>
-                    <TableCell>{money(product.price)}</TableCell>
+                    <TableCell>
+                      <div>
+                        {product.priceXof === null
+                          ? "Prix FCFA manquant"
+                          : formatMoney(product.priceXof, "XOF")}
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        {formatMoney(product.price, "USD")}
+                      </div>
+                    </TableCell>
                     <TableCell>
                       <Badge
                         variant={
@@ -399,6 +407,19 @@ function AdminProductsPage() {
                   maxLength={80}
                   defaultValue={editing?.category || ""}
                   placeholder="Ex. Décoration, maison, accessoires"
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="product-price-xof">Prix (FCFA)</Label>
+                <Input
+                  id="product-price-xof"
+                  name="priceXof"
+                  type="number"
+                  min="1"
+                  max="99999999"
+                  step="1"
+                  required
+                  defaultValue={editing?.priceXof ?? undefined}
                 />
               </div>
               <div className="grid gap-2">

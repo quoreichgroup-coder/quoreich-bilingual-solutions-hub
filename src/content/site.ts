@@ -5,18 +5,6 @@ import type { Bi } from "@/lib/i18n";
  * Only confirmed information belongs here — no invented clients, figures or certifications.
  */
 
-export type ProductStatus = "available" | "pilot" | "underDevelopment" | "comingSoon";
-
-export const productStatusLabel: Record<ProductStatus, Bi> = {
-  available: { fr: "Disponible", en: "Available" },
-  pilot: { fr: "Pilote", en: "Pilot" },
-  underDevelopment: { fr: "En développement", en: "Under development" },
-  comingSoon: { fr: "Bientôt disponible", en: "Coming soon" },
-};
-
-// TODO(confirm): public availability of QUOREICH EAM must be confirmed before launch.
-export const eamStatus: ProductStatus = "underDevelopment";
-
 export const nav = [
   { to: "/", label: { fr: "Accueil", en: "Home" } },
   { to: "/solutions", label: { fr: "Solutions", en: "Solutions" } },

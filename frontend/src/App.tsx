@@ -3,6 +3,14 @@ import axios from "axios";
 import "./styles.css";
 
 type Currency = "XOF" | "USD";
+type AuthMode = "login" | "register" | "forgot" | "reset";
+type Contact = { email: string; phones: string[]; whatsapp: string | null };
+/** Shown until the details set in the back office are loaded. */
+const defaultContact: Contact = {
+  email: "quoreichgroup@gmail.com",
+  phones: ["+226 78 70 43 13", "+226 64 97 09 92"],
+  whatsapp: null,
+};
 type User = { id: number; email: string; role: "SUPER_ADMIN" | "ADMIN" | "CLIENT" };
 type Product = {
   id: number;
@@ -63,6 +71,8 @@ const localizeApiMessage = (message: string, language: "en" | "fr") => {
     "Order not found": "Commande introuvable.",
     "Product not found": "Produit introuvable.",
     "You are not authorized": "Vous n’êtes pas autorisé à effectuer cette action.",
+    "Invalid or expired reset link":
+      "Ce lien n’est plus valable. Demandez-en un nouveau avec « Mot de passe oublié ».",
     Unauthorized: "Veuillez vous connecter à nouveau.",
   };
   if (translations[message]) return translations[message];
@@ -134,7 +144,9 @@ function App() {
   const [view, setView] = useState<"shop" | "orders">("shop");
   const [authOpen, setAuthOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [authMode, setAuthMode] = useState<"login" | "register">("login");
+  const [authMode, setAuthMode] = useState<AuthMode>("login");
+  const [resetToken, setResetToken] = useState("");
+  const [contact, setContact] = useState<Contact>(defaultContact);
   const [notice, setNotice] = useState("");
   const [authError, setAuthError] = useState("");
   const [checkoutError, setCheckoutError] = useState("");
@@ -444,6 +456,28 @@ function App() {
   }, [authOpen, checkoutOpen, selectedProduct]);
 
   useEffect(() => {
+    api
+      .get<{ settings: Contact }>("/site-content")
+      .then(({ data }) => setContact(data.settings))
+      .catch(() => undefined); // The default details stay on screen.
+  }, []);
+
+  // Password reset links end in "#reset=<token>".
+  useEffect(() => {
+    const openResetLink = () => {
+      const token = new URLSearchParams(window.location.hash.slice(1)).get("reset");
+      if (!token) return;
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      setResetToken(token);
+      setAuthMode("reset");
+      setAuthOpen(true);
+    };
+    openResetLink();
+    window.addEventListener("hashchange", openResetLink);
+    return () => window.removeEventListener("hashchange", openResetLink);
+  }, []);
+
+  useEffect(() => {
     localStorage.setItem("marketplace-currency", currency);
   }, [currency]);
 
@@ -499,6 +533,33 @@ function App() {
     setBusy(true);
     setAuthError("");
     try {
+      if (authMode === "forgot") {
+        await api.post("/auth/forgot-password", { email: form.get("email"), language });
+        setAuthOpen(false);
+        setNotice(
+          t(
+            "If this address has an account, a reset link is on its way. It works for 30 minutes.",
+            "Si cette adresse a un compte, un lien de réinitialisation vient d’être envoyé. Il est valable 30 minutes.",
+          ),
+        );
+        return;
+      }
+      if (authMode === "reset") {
+        await api.post("/auth/reset-password", {
+          token: resetToken,
+          password: form.get("password"),
+        });
+        setResetToken("");
+        setUser(null);
+        setAuthMode("login");
+        setNotice(
+          t(
+            "Password changed. You can now sign in.",
+            "Mot de passe modifié. Vous pouvez vous connecter.",
+          ),
+        );
+        return;
+      }
       const endpoint = authMode === "login" ? "/auth/login" : "/auth/register";
       const { data } = await api.post<{ user: User }>(endpoint, {
         email: form.get("email"),
@@ -533,7 +594,7 @@ function App() {
         phone: form.get("phone"),
         address: form.get("address"),
         city: form.get("city"),
-        postalCode: form.get("postalCode"),
+        postalCode: form.get("postalCode") || undefined,
       });
       setCart([]);
       setCheckoutOpen(false);
@@ -988,9 +1049,21 @@ function App() {
           {t("Thoughtful things for everyday life.", "De belles choses pour le quotidien.")}
         </span>
         <address className="footer-contact">
-          <a href="mailto:quoreichgroup@gmail.com">quoreichgroup@gmail.com</a>
-          <a href="tel:+22678704313">+226 78 70 43 13</a>
-          <a href="tel:+22664970992">+226 64 97 09 92</a>
+          <a href={`mailto:${contact.email}`}>{contact.email}</a>
+          {contact.phones.map((phone) => (
+            <a key={phone} href={`tel:${phone.replace(/\s/g, "")}`}>
+              {phone}
+            </a>
+          ))}
+          {contact.whatsapp && (
+            <a
+              href={`https://wa.me/${contact.whatsapp.replace(/\D/g, "")}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              WhatsApp
+            </a>
+          )}
         </address>
         <span>© 2026 QUOREICH</span>
       </footer>
@@ -1175,10 +1248,17 @@ function App() {
                     <h3>{t("Delivery details", "Adresse de livraison")}</h3>
                     <Field label={t("Full name", "Nom complet")} name="shippingName" required />
                     <Field label={t("Phone", "Téléphone")} name="phone" type="tel" required />
-                    <Field label={t("Street address", "Adresse")} name="address" required />
+                    <Field
+                      label={t("Address, area or landmark", "Adresse, quartier ou repère")}
+                      name="address"
+                      required
+                    />
                     <div className="two-fields">
                       <Field label={t("City", "Ville")} name="city" required />
-                      <Field label={t("Postal code", "Code postal")} name="postalCode" required />
+                      <Field
+                        label={t("Postal code (optional)", "Code postal (facultatif)")}
+                        name="postalCode"
+                      />
                     </div>
                     <p className="payment-note">
                       ✓{" "}
@@ -1251,37 +1331,67 @@ function App() {
             <div className="brand-mark large-mark">Q</div>
             <div className="eyebrow">
               <span className="eyebrow-line" />{" "}
-              {authMode === "login"
-                ? t("WELCOME BACK", "BON RETOUR")
-                : t("JOIN THE COMMUNITY", "REJOIGNEZ-NOUS")}
+              {authMode === "register"
+                ? t("JOIN THE COMMUNITY", "REJOIGNEZ-NOUS")
+                : t("WELCOME BACK", "BON RETOUR")}
             </div>
             <h2 id="auth-title">
-              {authMode === "login"
-                ? t("Come on in.", "Ravi de vous revoir.")
-                : t("Make yourself at home.", "Bienvenue chez vous.")}
+              {
+                {
+                  login: t("Come on in.", "Ravi de vous revoir."),
+                  register: t("Make yourself at home.", "Bienvenue chez vous."),
+                  forgot: t("Forgot your password?", "Mot de passe oublié ?"),
+                  reset: t("Choose a new password.", "Choisissez un nouveau mot de passe."),
+                }[authMode]
+              }
             </h2>
             <p>
-              {t(
-                "Your thoughtful finds and order updates, all in one place.",
-                "Vos trouvailles et le suivi de vos commandes, au même endroit.",
-              )}
+              {
+                {
+                  login: t(
+                    "Your thoughtful finds and order updates, all in one place.",
+                    "Vos trouvailles et le suivi de vos commandes, au même endroit.",
+                  ),
+                  register: t(
+                    "Your thoughtful finds and order updates, all in one place.",
+                    "Vos trouvailles et le suivi de vos commandes, au même endroit.",
+                  ),
+                  forgot: t(
+                    "Enter your email address and we will send you a link.",
+                    "Indiquez votre adresse e-mail, nous vous enverrons un lien.",
+                  ),
+                  reset: t(
+                    "At least 10 characters. You will be signed out on all your devices.",
+                    "10 caractères minimum. Vous serez déconnecté de tous vos appareils.",
+                  ),
+                }[authMode]
+              }
             </p>
             <form className="auth-form" onSubmit={submitAuth}>
-              <Field
-                label={t("Email address", "Adresse e-mail")}
-                name="email"
-                type="email"
-                required
-                autoComplete="email"
-              />
-              <Field
-                label={t("Password", "Mot de passe")}
-                name="password"
-                type="password"
-                minLength={authMode === "login" ? 6 : 10}
-                required
-                autoComplete={authMode === "login" ? "current-password" : "new-password"}
-              />
+              {authMode !== "reset" && (
+                <Field
+                  label={t("Email address", "Adresse e-mail")}
+                  name="email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                />
+              )}
+              {authMode !== "forgot" && (
+                <Field
+                  key={authMode}
+                  label={
+                    authMode === "reset"
+                      ? t("New password", "Nouveau mot de passe")
+                      : t("Password", "Mot de passe")
+                  }
+                  name="password"
+                  type="password"
+                  minLength={authMode === "login" ? 6 : 10}
+                  required
+                  autoComplete={authMode === "login" ? "current-password" : "new-password"}
+                />
+              )}
               {authError && (
                 <p className="inline-error" role="alert">
                   {authError}
@@ -1290,12 +1400,27 @@ function App() {
               <button className="primary-button full-width" disabled={busy}>
                 {busy
                   ? t("Please wait…", "Patientez…")
-                  : authMode === "login"
-                    ? t("Sign in", "Connexion")
-                    : t("Create account", "Créer un compte")}{" "}
+                  : {
+                      login: t("Sign in", "Connexion"),
+                      register: t("Create account", "Créer un compte"),
+                      forgot: t("Send the link", "Envoyer le lien"),
+                      reset: t("Change password", "Changer le mot de passe"),
+                    }[authMode]}{" "}
                 <span>→</span>
               </button>
             </form>
+            {authMode === "login" && (
+              <div className="auth-switch">
+                <button
+                  onClick={() => {
+                    setAuthError("");
+                    setAuthMode("forgot");
+                  }}
+                >
+                  {t("Forgot your password?", "Mot de passe oublié ?")}
+                </button>
+              </div>
+            )}
             <div className="auth-switch">
               {authMode === "login"
                 ? t("New around here?", "Nouveau ici ?")

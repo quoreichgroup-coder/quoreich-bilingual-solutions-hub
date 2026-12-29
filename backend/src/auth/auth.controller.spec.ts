@@ -1,5 +1,6 @@
 import { Response } from 'express';
 import { AuthService } from './auth.service';
+import type { PasswordResetService } from './password-reset.service';
 import { AuthController } from './auth.controller';
 
 describe('AuthController sessions', () => {
@@ -18,7 +19,10 @@ describe('AuthController sessions', () => {
     register: vi.fn(),
     revokeSessions: vi.fn(),
   } as unknown as AuthService;
-  const controller = new AuthController(authService);
+  const controller = new AuthController(
+    authService,
+    {} as PasswordResetService,
+  );
 
   beforeEach(() => {
     vi.clearAllMocks();

@@ -11,6 +11,8 @@ import {
 } from '@nestjs/common';
 import { AuthService, DEVICE_TOKEN_DAYS } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
+import { ForgotPasswordDto, ResetPasswordDto } from './dto/password-reset.dto';
+import { PasswordResetService } from './password-reset.service';
 import { LoginDto } from './dto/login.dto';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { JwtAuthGuard } from './jwt-auth.guard';
@@ -43,7 +45,10 @@ function clearedSessionCookieOptions() {
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly passwordReset: PasswordResetService,
+  ) {}
 
   @Post('register')
   @UseGuards(ThrottlerGuard)
@@ -80,6 +85,29 @@ export class AuthController {
     });
     response.cookie(SESSION_COOKIE, result.token, sessionCookieOptions());
     return { user: result.user };
+  }
+
+  @Post('forgot-password')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @ApiOperation({
+    summary: 'Email a password reset link, if the account exists',
+  })
+  forgotPassword(@Body() dto: ForgotPasswordDto) {
+    this.passwordReset.request(dto.email, dto.language);
+    return { ok: true };
+  }
+
+  @Post('reset-password')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @ApiOperation({ summary: 'Set a new password with an emailed token' })
+  async resetPassword(@Body() dto: ResetPasswordDto) {
+    const email = await this.passwordReset.reset(dto.token, dto.password);
+    this.authService.clearLoginAttempts(email);
+    return { ok: true };
   }
 
   @Post('logout')

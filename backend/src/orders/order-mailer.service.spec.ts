@@ -1,5 +1,6 @@
 import { Logger } from '@nestjs/common';
 import type { MailerService } from '../mail/mailer.service';
+import type { SiteContentService } from '../site-content/site-content.service';
 import { OrderMailerService } from './order-mailer.service';
 
 const order = {
@@ -16,7 +17,12 @@ const order = {
 
 describe('OrderMailerService', () => {
   const send = vi.fn();
-  const service = new OrderMailerService({ send } as unknown as MailerService);
+  const service = new OrderMailerService(
+    { send } as unknown as MailerService,
+    {
+      getSettings: vi.fn().mockResolvedValue({ phones: ['+226 70 00 00 01'] }),
+    } as unknown as SiteContentService,
+  );
   const sent = (index: number) => send.mock.calls[index][0];
 
   beforeEach(() => send.mockReset().mockResolvedValue(undefined));
@@ -31,6 +37,7 @@ describe('OrderMailerService', () => {
     expect(sent(0).text).toMatch(/2 × Panier : 30\s000\sF\s?CFA/);
     expect(sent(1).to).toBe('awa@example.com');
     expect(sent(1).subject).toBe('Votre commande QUOREICH n° 12');
+    expect(sent(1).text).toContain('ou appelez le +226 70 00 00 01.');
   });
 
   it('keeps checkout text out of the customer email', async () => {

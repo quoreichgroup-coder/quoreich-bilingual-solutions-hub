@@ -5,7 +5,8 @@ export const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL ?? "";
 export const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD ?? "";
 
 for (const url of [SHOP, process.env.SITE_URL ?? "http://localhost:5173"]) {
-  if (!["localhost", "127.0.0.1"].includes(new URL(url).hostname)) {
+  const { hostname } = new URL(url);
+  if (!["localhost", "127.0.0.1"].includes(hostname) && !hostname.endsWith(".test")) {
     throw new Error("These tests write data: run them against local servers only.");
   }
 }

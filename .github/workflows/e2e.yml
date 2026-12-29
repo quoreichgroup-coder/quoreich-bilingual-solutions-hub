@@ -1,0 +1,56 @@
+name: End-to-end tests
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: "**/package-lock.json"
+
+      - name: Install dependencies
+        run: |
+          npm ci & npm --prefix backend ci & npm --prefix frontend ci & npm --prefix e2e ci &
+          for job in $(jobs -p); do wait "$job"; done
+
+      - name: Build
+        env:
+          VITE_API_URL: https://shop.quoreich.test/api/v1
+        run: |
+          npm run build
+          npm --prefix frontend run build
+          cd backend && npx prisma generate && npm run build
+
+      - name: Start the applications
+        run: bash e2e/ci/start.sh
+
+      - name: Run the tests
+        working-directory: e2e
+        run: npm test
+
+      - name: Show server logs
+        if: failure()
+        run: tail -n 60 /tmp/api.log /tmp/site.log; docker logs --tail 30 e2e-caddy
+
+      - name: Keep the screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results
+          path: e2e/test-results
+          retention-days: 5

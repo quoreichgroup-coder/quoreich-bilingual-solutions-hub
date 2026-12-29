@@ -12,6 +12,7 @@ export default defineConfig({
     actionTimeout: 6_000,
     channel: process.env.E2E_CHROME ? undefined : "chrome",
     launchOptions: { executablePath: process.env.E2E_CHROME },
+    ignoreHTTPSErrors: true, // GitHub runs use a local certificate
     locale: "fr-FR",
     screenshot: "only-on-failure",
     baseURL: process.env.SITE_URL ?? "http://localhost:5173",

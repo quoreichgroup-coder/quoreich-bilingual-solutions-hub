@@ -6,6 +6,7 @@ import {
   IsIn,
   IsInt,
   IsNotEmpty,
+  IsOptional,
   IsString,
   Max,
   MaxLength,
@@ -71,8 +72,9 @@ export class CreateOrderDto {
   @MaxLength(120)
   city: string;
 
+  /** Rarely used in Burkina Faso. */
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
   @MaxLength(20)
-  postalCode: string;
+  postalCode?: string;
 }

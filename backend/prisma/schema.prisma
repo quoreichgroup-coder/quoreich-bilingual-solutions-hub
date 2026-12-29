@@ -220,3 +220,39 @@ enum TrainingFormat {
   ONLINE
   HYBRID
 }
+
+model TeamMember {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(120)
+  roleFr    String   @db.VarChar(160)
+  roleEn    String   @db.VarChar(160)
+  imageUrl  String?
+  position  Int      @default(0)
+  published Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ClientReference {
+  id         Int      @id @default(autoincrement())
+  name       String   @db.VarChar(120)
+  projectFr  String?  @db.VarChar(500)
+  projectEn  String?  @db.VarChar(500)
+  imageUrl   String?
+  websiteUrl String?
+  position   Int      @default(0)
+  published  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+/// Single row, id 1, created by the migration.
+model SiteSettings {
+  id                   Int            @id @default(1)
+  email                String
+  phones               String[]
+  whatsapp             String?
+  eamStatus            SolutionStatus @default(IN_DEVELOPMENT)
+  needsAnalysisEnabled Boolean        @default(false)
+  updatedAt            DateTime       @updatedAt
+}

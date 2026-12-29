@@ -1,10 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { companyEmail, companyPhones } from "@/lib/company";
 import { useT } from "@/lib/i18n";
+import { phoneHref, useSiteContent } from "@/lib/site-content";
 import { Logo } from "./logo";
 
 export function SiteFooter() {
   const t = useT();
+  const { settings } = useSiteContent();
   const year = new Date().getFullYear();
 
   const columns = [
@@ -48,16 +49,16 @@ export function SiteFooter() {
           <ul className="mt-4 space-y-2 text-sm text-ink-muted">
             <li>
               <a
-                href={`mailto:${companyEmail}`}
+                href={`mailto:${settings.email}`}
                 className="transition-colors hover:text-ink-foreground"
               >
-                {companyEmail}
+                {settings.email}
               </a>
             </li>
-            {companyPhones.map((phone) => (
-              <li key={phone.href}>
-                <a href={phone.href} className="transition-colors hover:text-ink-foreground">
-                  {phone.label}
+            {settings.phones.map((phone) => (
+              <li key={phone}>
+                <a href={phoneHref(phone)} className="transition-colors hover:text-ink-foreground">
+                  {phone}
                 </a>
               </li>
             ))}

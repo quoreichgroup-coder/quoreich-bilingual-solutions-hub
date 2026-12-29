@@ -90,6 +90,9 @@ test("every admin section loads without errors", async ({ page }) => {
     "/orders",
     "/contact",
     "/users",
+    "/team",
+    "/clients",
+    "/settings",
   ]) {
     await page.goto(`/admin${path}`);
     await page.getByRole("button", { name: "Se déconnecter" }).waitFor();

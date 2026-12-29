@@ -12,7 +12,7 @@ import { Role } from '@prisma/client';
 import { LoginAttempts } from './login-attempts';
 
 export const DEVICE_TOKEN_DAYS = 180;
-const PASSWORD_ROUNDS = 12;
+export const PASSWORD_ROUNDS = 12;
 /** Compared when no account matches, so response times do not reveal accounts. */
 const UNKNOWN_ACCOUNT_HASH =
   '$2b$12$fxLZQVwMxeS9W4KO3hdopu2A1lxn5KSoStcqU0vhqHMjVK/QR8zCu';
@@ -93,6 +93,11 @@ export class AuthService {
       { expiresIn: `${DEVICE_TOKEN_DAYS}d` },
     );
     return { user: this.publicUser(user), token, deviceToken: device };
+  }
+
+  /** Called once the owner has proved who they are by resetting. */
+  clearLoginAttempts(email: string) {
+    this.loginAttempts.clear(email);
   }
 
   private async isKnownDevice(token: string | null, email: string) {

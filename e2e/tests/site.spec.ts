@@ -99,10 +99,8 @@ test("UAT contact: validation errors, then a successful submission", async ({ pa
   await expect(page.getByRole("status")).toContainText(/transmise|enregistrée/);
 });
 
-test("needs analysis: missing AI key gives a clear message", async ({ page }) => {
+test("needs analysis: closed until it is enabled in the settings", async ({ page }) => {
   await page.goto("/needs-analysis");
-  await hydrated(page);
-  await page.locator("#description").fill("Nous gérons 40 engins sur deux sites miniers.");
-  await page.getByRole("button", { name: "Obtenir des recommandations" }).click();
-  await expect(page.getByRole("alert")).toContainText("pas configuré");
+  await expect(page.getByRole("heading", { name: "Bientôt disponible" })).toBeVisible();
+  await expect(page.locator('header a[href="/needs-analysis"]')).toHaveCount(0);
 });

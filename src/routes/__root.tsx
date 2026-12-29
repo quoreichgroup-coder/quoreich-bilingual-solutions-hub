@@ -13,7 +13,8 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { companyEmail, companyPhones } from "@/lib/company";
+import { fetchSiteContent, useSiteContent } from "@/lib/site-content";
+import { WhatsappButton } from "@/components/site/whatsapp-button";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import { useLang, useLangStore } from "@/lib/i18n";
@@ -88,6 +89,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  loader: () => fetchSiteContent(),
+  staleTime: 60_000,
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -141,6 +144,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const { settings } = useSiteContent();
   const theme = useThemeStore((state) => state.theme);
   const isAdminRoute = useRouterState({
     select: (state) => state.location.pathname.startsWith("/admin"),
@@ -174,8 +178,8 @@ function RootComponent() {
                 "@type": "PostalAddress",
                 addressCountry: "BF",
               },
-              email: companyEmail,
-              telephone: companyPhones.map((phone) => phone.label),
+              email: settings.email,
+              telephone: settings.phones,
             }),
           }}
         />
@@ -192,6 +196,7 @@ function RootComponent() {
           </main>
         )}
         {!isAdminRoute && <SiteFooter />}
+        {!isAdminRoute && <WhatsappButton />}
       </div>
     </QueryClientProvider>
   );

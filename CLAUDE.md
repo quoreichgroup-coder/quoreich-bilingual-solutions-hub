@@ -45,6 +45,14 @@ Backend unit tests are `*.spec.ts` beside the source. `backend/README.md` still 
 
 The backend's `postinstall` script copies `stream-json`'s `parser.js` to `Parser.js`: `minio` requires the capitalised name, which the overridden `stream-json` 3.x no longer ships. Without it the API crashes at startup on Linux, so do not install with `--ignore-scripts`.
 
+### GitHub end-to-end run
+
+`.github/workflows/e2e.yml` runs the whole Playwright suite on each pull request, behind Caddy on `*.quoreich.test`. Prefer it to running the suite on the VPS.
+
+### Deployment images
+
+`.github/workflows/images.yml` builds the three images on every push to `main` and keeps them as artifacts for 5 days. Download them with `gh run download` and `docker load` them on the VPS: building there has starved the other applications of memory.
+
 ### End-to-end tests
 
 `e2e/` is a separate npm project (Playwright + axe) covering the site, the admin and the storefront. Start all three servers against a disposable database first: the tests create accounts, products and orders, and refuse non-local URLs. They also need an existing admin account.
@@ -100,6 +108,8 @@ No types or schemas are shared between projects. When changing a model, update t
 - **Orders** decrement stock in a transaction at creation. `Order.stockDeducted` records whether the items are out of stock: cancelling an unshipped order restores them, cancelling a shipped one does not, and reactivating only deducts what was restored. A customer may have at most 5 pending orders and 20 units per product. Status updates use an optimistic check on `status` and `updatedAt`. Keep these paths consistent.
 - **Prices** are entered twice per product, with no exchange rate: `price` (USD) and `priceXof` (CFA, integer, null on products that predate it). The storefront customer picks the currency (CFA by default); `Order.currency` applies to the order total and its item prices.
 - **Order emails** (`order-mailer.service.ts`) go to the company and the customer after the order is committed, without blocking the response. Failures are only logged. The customer email must not contain text typed at checkout: account addresses are unverified, so it could be used to send spam. All email goes through `src/mail/mailer.service.ts`.
+- **Editable site content** (team, client references, contact details, WhatsApp number, EAM status, needs-analysis switch) is served by `GET /site-content`, edited under Admin > Équipe / Clients / Réglages du site, and read with `useSiteContent()`, which the root route loads once with built-in fallbacks. The recipient of contact emails is still the `CONTACT_EMAIL_TO` variable.
+- **Password reset** links go to `MARKETPLACE_FRONTEND_URL` with the token in the URL fragment. The token has no `sub`, so it can never act as a session, and using it raises `tokenVersion`.
 - **Payments** are cash on delivery only. `StripeService` returns 503 when unconfigured; never report a card payment as successful.
 - **Contact inquiries** are saved before the email is sent. An SMTP failure is recorded as `notificationStatus: FAILED` and can be retried from the admin; it does not fail the request.
 - **Images** go through `MinioService` (type signature check, 5 MB limit, public-read bucket). Product images must be uploaded files, not URLs.

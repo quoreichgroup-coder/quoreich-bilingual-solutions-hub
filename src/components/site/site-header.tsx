@@ -5,12 +5,15 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { nav, ui } from "@/content/site";
 import { useT } from "@/lib/i18n";
+import { useSiteContent } from "@/lib/site-content";
 import { LanguageSwitcher } from "./language-switcher";
 import { Logo } from "./logo";
 import { ThemeSwitcher } from "./theme-switcher";
 
 export function SiteHeader() {
   const t = useT();
+  const { needsAnalysisEnabled } = useSiteContent().settings;
+  const links = nav.filter((item) => needsAnalysisEnabled || item.to !== "/needs-analysis");
   const [open, setOpen] = useState(false);
 
   return (
@@ -30,11 +33,11 @@ export function SiteHeader() {
           className="hidden items-center gap-1 lg:flex"
           aria-label={t({ fr: "Navigation principale", en: "Main navigation" })}
         >
-          {nav.slice(1).map((item) => (
+          {links.slice(1).map((item) => (
             <Link
               key={item.to}
               to={item.to}
-              className="relative rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground after:absolute after:inset-x-3 after:bottom-0.5 after:h-0.5 after:scale-x-0 after:rounded-full after:bg-primary after:transition-transform after:duration-200"
+              className="relative whitespace-nowrap rounded-md px-2 xl:px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground after:absolute after:inset-x-2 xl:after:inset-x-3 after:bottom-0.5 after:h-0.5 after:scale-x-0 after:rounded-full after:bg-primary after:transition-transform after:duration-200"
               activeProps={{ className: "text-primary after:scale-x-100" }}
             >
               {t(item.label)}
@@ -65,7 +68,7 @@ export function SiteHeader() {
                 className="mt-8 flex flex-col gap-1"
                 aria-label={t({ fr: "Navigation mobile", en: "Mobile navigation" })}
               >
-                {nav.map((item) => (
+                {links.map((item) => (
                   <Link
                     key={item.to}
                     to={item.to}

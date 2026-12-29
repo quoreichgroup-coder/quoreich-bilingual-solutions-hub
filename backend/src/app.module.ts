@@ -11,6 +11,7 @@ import { UsersModule } from './users/users.module';
 import { SolutionsModule } from './solutions/solutions.module';
 import { ContactModule } from './contact/contact.module';
 import { TrainingsModule } from './trainings/trainings.module';
+import { SiteContentModule } from './site-content/site-content.module';
 import { validateEnvironment } from './environment';
 
 @Module({
@@ -25,6 +26,7 @@ import { validateEnvironment } from './environment';
     SolutionsModule,
     TrainingsModule,
     ContactModule,
+    SiteContentModule,
   ],
   controllers: [AppController],
   providers: [AppService],

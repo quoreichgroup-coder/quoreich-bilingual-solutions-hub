@@ -45,6 +45,7 @@ afterEach(cleanup);
 
 beforeEach(() => {
   localStorage.clear();
+  localStorage.setItem("marketplace-language", "en");
   api.get.mockImplementation((path: string) => {
     if (path === "/products") return Promise.resolve({ data: products });
     if (path === "/auth/me") {
@@ -93,6 +94,13 @@ describe("marketplace storefront", () => {
       expect(localStorage.getItem("marketplace-theme")).toBe("dark");
     });
     expect(screen.getByRole("button", { name: "Passer au thème clair" })).toBeInTheDocument();
+  });
+
+  it("opens in French for a new visitor", async () => {
+    localStorage.clear();
+    render(<App />);
+    expect(await screen.findByText("Découvrir la collection")).toBeInTheDocument();
+    expect(document.documentElement.lang).toBe("fr");
   });
 
   it("shows CFA prices first and switches to dollars", async () => {

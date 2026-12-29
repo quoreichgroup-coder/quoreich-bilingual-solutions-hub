@@ -1,23 +1,23 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0062db" />
     <meta
       name="description"
-      content="Discover thoughtful everyday essentials, chosen with care by Quoreich."
+      content="Découvrez des objets choisis avec soin par Quoreich pour embellir le quotidien."
     />
-    <meta property="og:title" content="Quoreich — Thoughtful finds for everyday living" />
+    <meta property="og:title" content="Quoreich — De belles choses pour le quotidien" />
     <meta
       property="og:description"
-      content="Discover thoughtful everyday essentials, chosen with care by Quoreich."
+      content="Découvrez des objets choisis avec soin par Quoreich pour embellir le quotidien."
     />
     <meta property="og:url" content="" />
     <meta property="og:image" content="" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary" />
-    <title>Quoreich — Thoughtful finds for everyday living</title>
+    <title>Quoreich — De belles choses pour le quotidien</title>
     <script>
       try {
         const theme = localStorage.getItem("marketplace-theme");
@@ -26,19 +26,17 @@
           document.documentElement.dataset.theme = "dark";
           document.querySelector('meta[name="theme-color"]').content = "#0b1220";
         }
-        if (language === "fr" || language === "en") {
-          document.documentElement.lang = language;
-          if (language === "fr") {
-            document.title = "Quoreich — De belles choses pour le quotidien";
-            document.querySelector('meta[name="description"]').content =
-              "Découvrez des objets choisis avec soin par Quoreich pour embellir le quotidien.";
-            document.querySelector('meta[property="og:title"]').content = document.title;
-            document.querySelector('meta[property="og:description"]').content =
-              document.querySelector('meta[name="description"]').content;
-          }
+        if (language === "en") {
+          document.documentElement.lang = "en";
+          document.title = "Quoreich — Thoughtful finds for everyday living";
+          document.querySelector('meta[name="description"]').content =
+            "Discover thoughtful everyday essentials, chosen with care by Quoreich.";
+          document.querySelector('meta[property="og:title"]').content = document.title;
+          document.querySelector('meta[property="og:description"]').content =
+            document.querySelector('meta[name="description"]').content;
         }
       } catch {
-        // Keep the default English, light theme if browser storage is unavailable.
+        // Keep the default French, light theme if browser storage is unavailable.
       }
     </script>
   </head>

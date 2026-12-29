@@ -3,6 +3,7 @@ import {
   ArrayMinSize,
   IsArray,
   IsEnum,
+  IsIn,
   IsInt,
   IsNotEmpty,
   IsString,
@@ -44,6 +45,11 @@ export class CreateOrderDto {
   @IsOmittable()
   @IsEnum(Currency)
   currency?: Currency;
+
+  /** Language of the confirmation email; French by default. */
+  @IsOmittable()
+  @IsIn(['fr', 'en'])
+  language?: 'fr' | 'en';
 
   @IsString()
   @IsNotEmpty()

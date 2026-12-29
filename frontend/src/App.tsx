@@ -986,6 +986,11 @@ function App() {
         <span>
           {t("Thoughtful things for everyday life.", "De belles choses pour le quotidien.")}
         </span>
+        <address className="footer-contact">
+          <a href="mailto:quoreichgroup@gmail.com">quoreichgroup@gmail.com</a>
+          <a href="tel:+22678704313">+226 78 70 43 13</a>
+          <a href="tel:+22664970992">+226 64 97 09 92</a>
+        </address>
         <span>© 2026 QUOREICH</span>
       </footer>
 

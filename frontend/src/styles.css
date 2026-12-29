@@ -981,6 +981,16 @@ img {
   color: var(--muted);
   font-size: 10px;
 }
+.footer-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 12px;
+  font-style: normal;
+}
+.footer-contact a {
+  color: inherit;
+}
 .footer .brand {
   font-size: 16px;
 }

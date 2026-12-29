@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { companyEmail, companyPhones } from "@/lib/company";
 import { submitContactInquiry } from "@/lib/contact-api";
 import { contactSchema, inquiryTypes, type InquiryType } from "@/lib/contact-schema";
 import { useT } from "@/lib/i18n";
@@ -134,6 +135,20 @@ function ContactPage() {
         })}
       />
       <Section>
+        <address className="mx-auto mb-8 flex max-w-3xl flex-wrap gap-x-8 gap-y-3 text-sm not-italic">
+          <a href={`mailto:${companyEmail}`} className="font-medium underline underline-offset-4">
+            {companyEmail}
+          </a>
+          {companyPhones.map((phone) => (
+            <a
+              key={phone.href}
+              href={phone.href}
+              className="font-medium underline underline-offset-4"
+            >
+              {phone.label}
+            </a>
+          ))}
+        </address>
         <form
           onSubmit={onSubmit}
           noValidate

@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { companyEmail, companyPhones } from "@/lib/company";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import { useLang, useLangStore } from "@/lib/i18n";
@@ -173,6 +174,8 @@ function RootComponent() {
                 "@type": "PostalAddress",
                 addressCountry: "BF",
               },
+              email: companyEmail,
+              telephone: companyPhones.map((phone) => phone.label),
             }),
           }}
         />

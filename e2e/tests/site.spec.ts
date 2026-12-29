@@ -80,6 +80,8 @@ test("contact: an invalid ?type= does not break the page", async ({ page }) => {
   await page.goto("/contact?type=abc");
   await hydrated(page);
   await expect(page.locator("#fullName")).toBeVisible();
+  await expect(page.locator('main a[href="mailto:quoreichgroup@gmail.com"]')).toBeVisible();
+  await expect(page.locator('main a[href="tel:+22678704313"]')).toBeVisible();
 });
 
 test("UAT contact: validation errors, then a successful submission", async ({ page }) => {

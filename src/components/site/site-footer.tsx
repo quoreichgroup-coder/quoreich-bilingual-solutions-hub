@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { companyEmail, companyPhones } from "@/lib/company";
 import { useT } from "@/lib/i18n";
 import { Logo } from "./logo";
 
@@ -44,6 +45,23 @@ export function SiteFooter() {
             })}
           </p>
           <p className="mt-4 text-sm text-ink-muted">quoreichgroup.bf · Burkina Faso</p>
+          <ul className="mt-4 space-y-2 text-sm text-ink-muted">
+            <li>
+              <a
+                href={`mailto:${companyEmail}`}
+                className="transition-colors hover:text-ink-foreground"
+              >
+                {companyEmail}
+              </a>
+            </li>
+            {companyPhones.map((phone) => (
+              <li key={phone.href}>
+                <a href={phone.href} className="transition-colors hover:text-ink-foreground">
+                  {phone.label}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
         {columns.map((col) => (
           <div key={col.title.en}>
